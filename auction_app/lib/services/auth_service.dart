@@ -123,7 +123,115 @@ class AuthService {
     return prefs.getString('auth_token');
   }
 
-  // LOGOUT
+  // FETCH CURRENT USER PROFILE
+  Future<Map<String, dynamic>> getProfile() async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please log in again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/api/auth/me',
+    );
+
+    final response = await http.get(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200) {
+      return Map<String, dynamic>.from(data);
+    }
+
+    throw Exception(
+      data['detail'] ?? 'Unable to load profile',
+    );
+  }
+
+  // UPDATE CURRENT USER PROFILE
+  Future<Map<String, dynamic>> updateProfile({
+    required String fullName,
+    required String username,
+    required String email,
+    required String phone,
+  }) async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please log in again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/api/auth/me',
+    );
+
+    final response = await http.put(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'full_name': fullName,
+        'username': username,
+        'email': email,
+        'phone': phone,
+      }),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200) {
+      return Map<String, dynamic>.from(data['user'] ?? data);
+    }
+
+    throw Exception(
+      data['detail'] ?? 'Unable to update profile',
+    );
+  }
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please log in again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/api/auth/password',
+    );
+
+    final response = await http.put(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      }),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200) {
+      return;
+    }
+
+    throw Exception(
+      data['detail'] ?? 'Unable to change password',
+    );
+  }
+
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
 

@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
+import 'edit_listing_screen.dart';
 import '../../models/auction.dart';
 import '../../services/auction_service.dart';
 import '../auctions/auction_detail_screen.dart';
@@ -37,7 +37,6 @@ class _ListingsScreenState extends State<ListingsScreen> {
     'ended',
     'sold',
   ];
-
   @override
   void initState() {
     super.initState();
@@ -198,36 +197,26 @@ class _ListingsScreenState extends State<ListingsScreen> {
   // ==================================================
 
   void _editListing(Auction auction) {
-    // Editing UI will be connected to the backend
-    // update endpoint in the next implementation.
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditListingScreen(
+          auction: auction,
+          onSave: (data) async {
+            await _auctionService.updateAsset(
+              assetId: auction.assetId,
+              title: data.title,
+              description: data.description,
+              endTime: data.endTime,
+            );
 
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Edit listing'),
-          content: Text(
-            'You selected "${auction.title}". '
-            'The editing form and API update will be connected next.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
+            if (!mounted) return;
 
-                _showMessage(
-                  'Selected listing: ${auction.title}',
-                );
-              },
-              child: const Text('Continue'),
-            ),
-          ],
-        );
-      },
+            _showMessage('Listing updated successfully.');
+            await _loadListings(showLoading: false);
+          },
+        ),
+      ),
     );
   }
 

@@ -1,34 +1,92 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../services/auth_service.dart';
+import '../auth/login_screen.dart';
+import '../listings/listings_screen.dart';
+import '../my_bids/my_bids_screen.dart';
+import 'edit_profile_screen.dart';
+import 'security_settings_screen.dart';
+import '../auctions/notifications/notifications_screen.dart';
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
 
-class ProfileScreen extends StatelessWidget {
-  final String username;
-  final String email;
-  final String fullName;
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
 
-  final VoidCallback? onLogout;
-  final VoidCallback? onMyListings;
-  final VoidCallback? onMyBids;
+class _ProfileScreenState extends State<ProfileScreen> {
+  final AuthService _authService = AuthService();
 
-  const ProfileScreen({
-    super.key,
-    this.username = 'User',
-    this.email = 'user@example.com',
-    this.fullName = 'Auction User',
-    this.onLogout,
-    this.onMyListings,
-    this.onMyBids,
-  });
+  String _username = 'User';
+  String _email = 'user@example.com';
+  String _fullName = 'Auction User';
+  String _phone = '';
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final data = await _authService.getProfile();
+
+      if (!mounted) return;
+
+      setState(() {
+        _username = data['_username']?.toString() ?? _username;
+        _email = data['_email']?.toString() ?? _email;
+        _fullName = data['full_name']?.toString() ?? _fullName;
+        _phone = data['phone']?.toString() ?? _phone;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (_error != null) {
+      return Scaffold(
+        body: Center(
+          child: Text(_error!),
+        ),
+      );
+    }
+
+    return _buildProfile(context);
+  }
+
+  Widget _buildProfile(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
 
       appBar: AppBar(
         title: const Text(
-          'My Profile',
+          'Settings',
           style: TextStyle(
             fontWeight: FontWeight.bold,
           ),
@@ -120,7 +178,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 16),
 
           Text(
-            fullName,
+            _fullName,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 21,
@@ -131,7 +189,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 6),
 
           Text(
-            '@$username',
+            '@$_username',
             style: TextStyle(
               color: Colors.grey.shade600,
               fontSize: 14,
@@ -141,7 +199,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 6),
 
           Text(
-            email,
+            _email,
             style: TextStyle(
               color: Colors.grey.shade600,
               fontSize: 13,
@@ -208,7 +266,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   String _getInitials() {
-    final name = fullName.trim();
+    final name = _fullName.trim();
 
     if (name.isEmpty) {
       return 'U';
@@ -243,9 +301,20 @@ class ProfileScreen extends StatelessWidget {
           title: 'Security',
           subtitle: 'Password and account security',
           onTap: () {
-            _showMessage(
+            Navigator.push(
               context,
-              'Security settings will be connected next.',
+              MaterialPageRoute(
+                builder: (context) =>
+                    SecuritySettingsScreen(
+                  onChangePassword: (data) async {
+                    await _authService.changePassword(
+                      currentPassword:
+                          data.currentPassword,
+                      newPassword: data.newPassword,
+                    );
+                  },
+                ),
+              ),
             );
           },
         ),
@@ -265,10 +334,13 @@ class ProfileScreen extends StatelessWidget {
           icon: Icons.inventory_2_outlined,
           title: 'My Listings',
           subtitle: 'Manage your auction listings',
-          onTap: onMyListings ?? () {
-            _showMessage(
+          onTap: () {
+            Navigator.push(
               context,
-              'My Listings navigation is not connected yet.',
+              MaterialPageRoute(
+                builder: (context) =>
+                    const ListingsScreen(),
+              ),
             );
           },
         ),
@@ -277,10 +349,13 @@ class ProfileScreen extends StatelessWidget {
           icon: Icons.gavel,
           title: 'My Bids',
           subtitle: 'View your bidding history',
-          onTap: onMyBids ?? () {
-            _showMessage(
+          onTap: () {
+            Navigator.push(
               context,
-              'My Bids navigation is not connected yet.',
+              MaterialPageRoute(
+                builder: (context) =>
+                    const MyBidsScreen(),
+              ),
             );
           },
         ),
@@ -301,9 +376,12 @@ class ProfileScreen extends StatelessWidget {
           title: 'Notifications',
           subtitle: 'Auction updates and reminders',
           onTap: () {
-            _showMessage(
+            Navigator.push(
               context,
-              'Notification settings will be added later.',
+              MaterialPageRoute(
+                builder: (context) =>
+                    const NotificationsScreen(),
+              ),
             );
           },
         ),
@@ -357,8 +435,14 @@ class ProfileScreen extends StatelessWidget {
           title: 'About',
           subtitle: 'About our auction platform',
           onTap: () {
-            _showAboutDialog(context);
-          },
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) =>
+          const NotificationsScreen(),
+    ),
+  );
+},
         ),
       ],
     );
@@ -481,26 +565,47 @@ class ProfileScreen extends StatelessWidget {
   // --------------------------------------------------
 
   void _showEditProfileDialog(BuildContext context) {
-    // This is currently a UI placeholder.
-    // The backend update endpoint will be connected later.
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditProfileScreen(
+          fullName: _fullName,
+          username: _username,
+          email: _email,
+          phone: _phone,
+          onSave: (data) async {
+            final messenger = ScaffoldMessenger.of(context);
 
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Edit Profile'),
-          content: const Text(
-            'Profile editing will be connected to your backend '
-            'in the next development step.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-          ],
-        );
-      },
+            final result = await _authService.updateProfile(
+              fullName: data.fullName,
+              username: data.username,
+              email: data.email,
+              phone: data.phone,
+            );
+
+            if (!mounted) return;
+
+            setState(() {
+              _fullName = result['full_name']?.toString() ??
+                  data.fullName;
+              _username = result['username']?.toString() ??
+                  data.username;
+              _email = result['email']?.toString() ??
+                  data.email;
+              _phone = result['phone']?.toString() ??
+                  data.phone;
+            });
+
+            if (!mounted) return;
+
+            messenger.showSnackBar(
+              const SnackBar(
+                content: Text('Profile updated successfully.'),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -529,55 +634,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // --------------------------------------------------
-  // ABOUT DIALOG
-  // --------------------------------------------------
-
-  void _showAboutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('About'),
-          content: const Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Auction App',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-
-              SizedBox(height: 10),
-
-              Text(
-                'A platform for discovering, bidding on, '
-                'and managing auction listings.',
-              ),
-
-              SizedBox(height: 12),
-
-              Text(
-                'Version 1.0.0',
-                style: TextStyle(
-                  color: Colors.grey,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-          ],
-        );
-      },
-    );
-  }
 
   // --------------------------------------------------
   // LOGOUT
@@ -632,17 +688,21 @@ class ProfileScreen extends StatelessWidget {
             ),
 
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.pop(dialogContext);
 
-                if (onLogout != null) {
-                  onLogout!();
-                } else {
-                  _showMessage(
-                    context,
-                    'Logout action is not connected yet.',
-                  );
-                }
+                await _authService.logout();
+
+                if (!context.mounted) return;
+
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const LoginScreen(),
+                  ),
+                  (route) => false,
+                );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,

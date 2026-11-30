@@ -177,6 +177,43 @@ class AuctionService {
     throw Exception('Unable to retrieve your listings.');
   }
 
+  // UPDATE LISTING
+  Future<void> updateAsset({
+    required int assetId,
+    required String title,
+    required String description,
+    required DateTime endTime,
+  }) async {
+    final headers = await _headersForCreate();
+
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}/api/assets/$assetId',
+    );
+
+    final response = await http.put(
+      uri,
+      headers: headers,
+      body: jsonEncode({
+        'title': title,
+        'description': description,
+        'end_time': endTime.toUtc().toIso8601String(),
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      return;
+    }
+
+    String message = 'Unable to update listing.';
+
+    try {
+      final data = jsonDecode(response.body);
+      message = data['detail']?.toString() ?? message;
+    } catch (_) {}
+
+    throw Exception(message);
+  }
+
   Future<AuctionDetails> getAuctionDetails(int assetId) async {
   final token = await _authService.getToken();
 

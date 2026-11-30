@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../models/auction.dart';
+import '../../auctions/notifications/notifications_screen.dart';
 import '../../../services/auction_service.dart';
 import '../../../widgets/auction_card.dart';
 import '../../auctions/auction_detail_screen.dart';
@@ -626,14 +627,24 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      const NotificationsScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
             onPressed: () {
               _loadAuctions(
                 showLoading: false,
               );
             },
-            icon: const Icon(
-              Icons.refresh_rounded,
-            ),
+            icon: const Icon(Icons.refresh_rounded),
           ),
         ],
       ),
