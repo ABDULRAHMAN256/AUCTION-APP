@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'theme_settings_screen.dart';
+import 'language_screen.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../auth/login_screen.dart';
@@ -82,7 +84,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildProfile(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       appBar: AppBar(
         title: const Text(
@@ -91,7 +93,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
+            Theme.of(context).colorScheme.surface,
         elevation: 0,
       ),
 
@@ -150,7 +153,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
@@ -390,24 +393,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
           icon: Icons.language,
           title: 'Language',
           subtitle: 'English',
-          onTap: () {
-            _showMessage(
-              context,
-              'Language selection will be added later.',
-            );
-          },
+         onTap: () async {
+  final selectedLanguage = await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const LanguageScreen(),
+    ),
+  );
+
+  if (selectedLanguage != null) {
+    // Language selected successfully
+  }
+},
         ),
 
         _buildMenuItem(
           icon: Icons.palette_outlined,
           title: 'Appearance',
           subtitle: 'Theme preferences',
-          onTap: () {
-            _showMessage(
-              context,
-              'Theme settings will be added later.',
-            );
-          },
+         onTap: () async {
+  final selectedTheme = await Navigator.push<ThemeMode>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const ThemeSettingsScreen(),
+    ),
+  );
+
+  if (selectedTheme != null) {
+    // We will connect this to the app-wide theme manager.
+  }
+},
         ),
       ],
     );
@@ -435,14 +450,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
           title: 'About',
           subtitle: 'About our auction platform',
           onTap: () {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) =>
-          const NotificationsScreen(),
-    ),
-  );
-},
+            showDialog(
+              context: context,
+              builder: (context) {
+                return AlertDialog(
+                  title: const Text('About'),
+                  content: const Text(
+                    'Auction App\n\n'
+                    'A platform for discovering, bidding on, '
+                    'and managing auction listings.\n\n'
+                    'Version 1.0.0',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.pop(context),
+                      child: const Text('Close'),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
         ),
       ],
     );
@@ -475,7 +504,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
@@ -512,12 +541,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppTheme.navy.withValues(alpha: 0.08),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   icon,
-                  color: AppTheme.navy,
+                  color: Theme.of(context).colorScheme.primary,
                   size: 21,
                 ),
               ),
@@ -718,17 +750,4 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // --------------------------------------------------
   // MESSAGE
-  // --------------------------------------------------
-
-  void _showMessage(
-    BuildContext context,
-    String message,
-  ) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
 }

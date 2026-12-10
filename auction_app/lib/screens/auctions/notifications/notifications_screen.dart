@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-
 enum NotificationCategory {
   auction,
   account,
@@ -323,7 +321,7 @@ class _NotificationsScreenState
   Color _categoryColor(NotificationCategory category) {
     switch (category) {
       case NotificationCategory.auction:
-        return AppTheme.navy;
+        return Theme.of(context).colorScheme.primary;
 
       case NotificationCategory.account:
         return Colors.teal;
@@ -377,20 +375,20 @@ class _NotificationsScreenState
                 _selectedFilter = filter;
               });
             },
-            selectedColor: AppTheme.navy,
-            backgroundColor: Colors.white,
+            selectedColor: Theme.of(context).colorScheme.primary,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             labelStyle: TextStyle(
               color: selected
                   ? Colors.white
-                  : Colors.grey.shade700,
+                  : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               fontWeight: selected
                   ? FontWeight.w600
                   : FontWeight.normal,
             ),
             side: BorderSide(
               color: selected
-                  ? AppTheme.navy
-                  : Colors.grey.shade300,
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).dividerColor,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(22),
@@ -401,18 +399,17 @@ class _NotificationsScreenState
     );
   }
 
-  // ==================================================
+ 
   // SUMMARY HEADER
-  // ==================================================
-
-  Widget _buildSummaryHeader() {
+ 
+ Widget _buildSummaryHeader() {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF283593),
-            Color(0xFF536DFE),
+             Color.fromARGB(255, 10, 24, 43),
+            Color.fromARGB(255, 9, 24, 43),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -428,9 +425,9 @@ class _NotificationsScreenState
               color: Colors.white.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.notifications_active_outlined,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               size: 30,
             ),
           ),
@@ -478,8 +475,8 @@ class _NotificationsScreenState
             ),
             child: Text(
               '$_totalCount',
-              style: const TextStyle(
-                color: AppTheme.navy,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
               ),
@@ -504,13 +501,13 @@ class _NotificationsScreenState
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: notification.isRead
-            ? Colors.white
-            : const Color(0xFFF0F3FF),
+            ? Theme.of(context).colorScheme.surface
+            : Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: notification.isRead
-              ? Colors.grey.shade200
-              : AppTheme.navy.withValues(alpha: 0.15),
+              ? Theme.of(context).dividerColor
+              : Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
         ),
       ),
       child: InkWell(
@@ -568,8 +565,8 @@ class _NotificationsScreenState
                             ),
                             height: 8,
                             width: 8,
-                            decoration: const BoxDecoration(
-                              color: AppTheme.navy,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -583,7 +580,7 @@ class _NotificationsScreenState
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
-                        color: Colors.grey.shade700,
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
 
@@ -617,7 +614,7 @@ class _NotificationsScreenState
                         Icon(
                           Icons.access_time,
                           size: 13,
-                          color: Colors.grey.shade500,
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                         ),
 
                         const SizedBox(width: 4),
@@ -625,7 +622,7 @@ class _NotificationsScreenState
                         Text(
                           _formatTime(notification.createdAt),
                           style: TextStyle(
-                            color: Colors.grey.shade500,
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                             fontSize: 11,
                           ),
                         ),
@@ -699,13 +696,13 @@ class _NotificationsScreenState
             height: 75,
             width: 75,
             decoration: BoxDecoration(
-              color: AppTheme.navy.withValues(alpha: 0.07),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.07),
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
               size: 35,
-              color: AppTheme.navy,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
 
@@ -725,7 +722,7 @@ class _NotificationsScreenState
             message,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.grey.shade600,
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               fontSize: 13,
             ),
           ),
@@ -743,7 +740,7 @@ class _NotificationsScreenState
     final filtered = _filteredNotifications;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       appBar: AppBar(
         title: const Text(
@@ -752,8 +749,8 @@ class _NotificationsScreenState
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
         actions: [
           if (_notifications.isNotEmpty)
@@ -829,10 +826,10 @@ class _NotificationsScreenState
                 if (_unreadCount > 0)
                   TextButton(
                     onPressed: _markAllAsRead,
-                    child: const Text(
+                    child: Text(
                       'Mark all read',
                       style: TextStyle(
-                        color: AppTheme.navy,
+                        color: Theme.of(context).colorScheme.primary,
                         fontSize: 12,
                       ),
                     ),

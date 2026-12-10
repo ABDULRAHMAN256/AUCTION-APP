@@ -6,7 +6,7 @@ import 'home_screen.dart';
 import '../../create/create_screen.dart';
 import '../../my_bids/my_bids_screen.dart';
 import '../../listings/listings_screen.dart';
-import '../../profile/profile_screen.dart';
+import '../../profile/settings_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -43,7 +43,7 @@ class _AppShellState extends State<AppShell> {
           });
         },
 
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         indicatorColor: AppTheme.gold.withValues(alpha: 0.2),
 
         destinations: const [

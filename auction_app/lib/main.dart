@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
 import 'screens/auth/login_screen.dart';
 
 void main() {
@@ -15,14 +15,20 @@ class AuctionApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.themeMode,
+      builder: (context, currentTheme, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Uganda Asset Auctions',
 
-      title: 'Uganda Asset Auctions',
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: currentTheme,
 
-      theme: AppTheme.lightTheme,
-
-      home: const LoginScreen(),
+          home: const LoginScreen(),
+        );
+      },
     );
   }
 }
