@@ -149,6 +149,14 @@ class _HomeScreenState extends State<HomeScreen> {
   // from your database.
 
   String _detectCategory(Auction auction) {
+    switch (auction.categoryId) {
+      case 1:
+        return 'Vehicles';
+      case 2:
+        return 'Property';
+      case 3:
+        return 'Machinery';
+    }
     final text = (
       '${auction.title} ${auction.description ?? ''}'
     ).toLowerCase();
