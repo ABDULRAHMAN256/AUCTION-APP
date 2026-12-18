@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
-import 'screens/auth/login_screen.dart';
+import 'screens/splash/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +26,7 @@ class AuctionApp extends StatelessWidget {
           darkTheme: AppTheme.darkTheme,
           themeMode: currentTheme,
 
-          home: const LoginScreen(),
+          home: const SplashScreen(),
         );
       },
     );
