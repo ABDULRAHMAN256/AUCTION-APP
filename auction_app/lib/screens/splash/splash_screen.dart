@@ -85,15 +85,15 @@ class _SplashScreenState extends State<SplashScreen>
                         width: 112,
                         height: 112,
                         decoration: BoxDecoration(
-                          color: AppTheme.gold.withOpacity(0.12),
+                          color: AppTheme.gold.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(30),
                           border: Border.all(
-                            color: AppTheme.gold.withOpacity(0.5),
+                            color: AppTheme.gold.withValues(alpha: 0.5),
                             width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.gold.withOpacity(0.12),
+                              color: AppTheme.gold.withValues(alpha: 0.12),
                               blurRadius: 30,
                               spreadRadius: 3,
                             ),
