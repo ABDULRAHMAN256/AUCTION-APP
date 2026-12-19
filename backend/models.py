@@ -17,9 +17,9 @@ class User(SQLModel, table=True):
     role: str = Field(default="both", max_length=10)
     kyc_status: str = Field(default="pending", max_length=10)
     email_verified: bool = Field(default=False)
-    verification_code: str = Field(default=None, max_length=10)
-    verification_code_expires_at: datetime = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    verification_code: Optional[str] = Field(default=None)
+verification_code_expires_at: Optional[datetime] = Field(default=None)
+created_at: datetime = Field(default_factory=datetime.utcnow)
 
 
 class Category(SQLModel, table=True):
