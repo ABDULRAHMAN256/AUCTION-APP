@@ -1,4 +1,4 @@
-﻿# seed.py — Insert sample data using SQLModel Session
+# seed.py — Insert sample data using SQLModel Session
 from sqlmodel import Session, select
 from database import engine, init_db
 from models import User, Category, Asset, AssetImage
@@ -20,16 +20,16 @@ def seed():
         users = [
             User(username="admin", email="admin@upauction.ug", password_hash=hash_password("admin123"),
                  full_name="System Admin", phone="+256700000000", role="admin", kyc_status="approved",
-                 created_at=datetime.now(timezone.utc)),
+                 email_verified=True, created_at=datetime.now(timezone.utc)),
             User(username="seller_mot", email="s1@upauction.ug", password_hash=hash_password("seller123"),
                  full_name="Ministry of Transport", phone="+256711111111", role="seller", kyc_status="approved",
-                 created_at=datetime.now(timezone.utc)),
+                 email_verified=True, created_at=datetime.now(timezone.utc)),
             User(username="seller_lands", email="s2@upauction.ug", password_hash=hash_password("seller123"),
                  full_name="Lands Commission", phone="+256722222222", role="seller", kyc_status="approved",
-                 created_at=datetime.now(timezone.utc)),
+                 email_verified=True, created_at=datetime.now(timezone.utc)),
             User(username="bidder_john", email="john@upauction.ug", password_hash=hash_password("bidder123"),
                  full_name="John Doe", phone="+256733333333", role="bidder", kyc_status="approved",
-                 created_at=datetime.now(timezone.utc)),
+                 email_verified=True, created_at=datetime.now(timezone.utc)),
         ]
         for u in users:
             session.add(u)

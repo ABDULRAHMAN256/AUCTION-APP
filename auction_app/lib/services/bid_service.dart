@@ -17,7 +17,7 @@ class BidService {
     }
 
     final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/api/',
+      '${ApiConfig.baseUrl}/api/v1/',
     );
 
     final response = await http.post(

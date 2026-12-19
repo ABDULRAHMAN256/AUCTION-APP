@@ -17,7 +17,7 @@ class BidHistoryService {
     }
 
     final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/api/users/me/bids',
+      '${ApiConfig.baseUrl}/api/v1/users/me/bids',
     );
 
     final response = await http.get(
@@ -59,7 +59,7 @@ class BidHistoryService {
     }
 
     final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/api/assets/$assetId/bids',
+      '${ApiConfig.baseUrl}/api/v1/assets/$assetId/bids',
     );
 
     final response = await http.get(

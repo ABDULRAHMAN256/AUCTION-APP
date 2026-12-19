@@ -1,4 +1,4 @@
-﻿# models.py — SQLModel table classes (one per ERD table) + request schemas
+# models.py — SQLModel table classes (one per ERD table) + request schemas
 from sqlmodel import SQLModel, Field
 from datetime import datetime
 from typing import Optional
@@ -17,8 +17,8 @@ class User(SQLModel, table=True):
     role: str = Field(default="both", max_length=10)
     kyc_status: str = Field(default="pending", max_length=10)
     email_verified: bool = Field(default=False)
-    verification_code: str = Field(default=None, max_length=10)
-    verification_code_expires_at: datetime = None
+    verification_code: Optional[str] = Field(default=None, max_length=10, nullable=True)
+    verification_code_expires_at: Optional[datetime] = Field(default=None, nullable=True)
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
 
@@ -34,7 +34,7 @@ class Asset(SQLModel, table=True):
     seller_id: int = Field(foreign_key="users.user_id")
     category_id: int = Field(foreign_key="categories.category_id")
     title: str = Field(max_length=150)
-    description: str = None
+    description: Optional[str] = Field(default=None, nullable=True)
     starting_price: float
     reserve_price: float
     min_increment: float = 500000.00
@@ -71,7 +71,7 @@ class KYCDocument(SQLModel, table=True):
     file_path: str = Field(max_length=255)
     status: str = Field(default="pending", max_length=10)
     reviewed_by: int = Field(default=None, foreign_key="users.user_id")
-    reviewed_at: datetime = None
+    reviewed_at: Optional[datetime] = Field(default=None, nullable=True)
     submitted_at: datetime = Field(default_factory=datetime.utcnow)
 
 
@@ -94,9 +94,9 @@ class Transaction(SQLModel, table=True):
     payment_status: str = Field(default="pending", max_length=15)
     delivery_status: str = Field(default="pending", max_length=20)
     created_at: datetime = Field(default_factory=datetime.utcnow)
-    paid_at: datetime = None
-    delivered_at: datetime = None
-    confirmed_at: datetime = None
+    paid_at: Optional[datetime] = Field(default=None, nullable=True)
+    delivered_at: Optional[datetime] = Field(default=None, nullable=True)
+    confirmed_at: Optional[datetime] = Field(default=None, nullable=True)
 
 
 # ---------- REQUEST SCHEMAS (no table=True) ----------
@@ -105,8 +105,8 @@ class RegisterRequest(SQLModel):
     username: str = Field(min_length=3, max_length=50)
     email: str = Field(min_length=3, max_length=255)
     password: str = Field(min_length=8)
-    full_name: str = None
-    phone: str = None
+    full_name: Optional[str] = Field(default=None, nullable=True)
+    phone: Optional[str] = Field(default=None, nullable=True)
     role: str = "both"
 
 
@@ -122,8 +122,8 @@ class BidCreate(SQLModel):
 
 class AssetCreate(SQLModel):
     category_id: int
-    title: str
-    description: str = None
+    title: str   
+    description: Optional[str] = None
     starting_price: float
     reserve_price: float
     min_increment: float
@@ -133,8 +133,8 @@ class AssetCreate(SQLModel):
 
 
 class AssetUpdate(SQLModel):
-    title: str = None
-    description: str = None
-    reserve_price: float = None
-    min_increment: float = None
-    end_time: str = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    reserve_price: Optional[float] = None
+    min_increment: Optional[float] = None
+    end_time: Optional[str] = None
