@@ -1,5 +1,5 @@
-
 import 'package:flutter/foundation.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -26,14 +26,7 @@ class _CreateScreenState extends State<CreateScreen> {
   final _reservePriceController = TextEditingController();
   final _incrementController = TextEditingController();
 
-  final List<String> _categories = [
-    'Vehicles',
-    'Heavy Machinery',
-    'Land & Property',
-    'Electronics',
-    'Furniture',
-    'Other',
-  ];
+  final List<String> _categories = ['Vehicles', 'Real Estate', 'Equipment'];
 
   String? _selectedCategory;
 
@@ -51,8 +44,7 @@ class _CreateScreenState extends State<CreateScreen> {
 
   Future<void> _pickImages() async {
     try {
-      final pickedImages =
-          await _picker.pickMultiImage(
+      final pickedImages = await _picker.pickMultiImage(
         imageQuality: 85,
         maxWidth: 1800,
       );
@@ -114,20 +106,12 @@ class _CreateScreenState extends State<CreateScreen> {
 
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(
-        initialDate,
-      ),
+      initialTime: TimeOfDay.fromDateTime(initialDate),
     );
 
     if (time == null) return null;
 
-    return DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
   Future<void> _selectStartTime() async {
@@ -143,8 +127,7 @@ class _CreateScreenState extends State<CreateScreen> {
     setState(() {
       _startTime = selected;
 
-      if (_endTime != null &&
-          !_endTime!.isAfter(selected)) {
+      if (_endTime != null && !_endTime!.isAfter(selected)) {
         _endTime = null;
       }
     });
@@ -154,19 +137,14 @@ class _CreateScreenState extends State<CreateScreen> {
     final now = DateTime.now();
 
     final selected = await _pickDateTime(
-      initialDate: _endTime ??
-          (_startTime ??
-              now.add(const Duration(days: 1))),
+      initialDate: _endTime ?? (_startTime ?? now.add(const Duration(days: 1))),
       firstDate: _startTime ?? now,
     );
 
     if (selected == null) return;
 
-    if (_startTime != null &&
-        !selected.isAfter(_startTime!)) {
-      _showMessage(
-        'End time must be after start time.',
-      );
+    if (_startTime != null && !selected.isAfter(_startTime!)) {
+      _showMessage('End time must be after start time.');
       return;
     }
 
@@ -204,25 +182,18 @@ class _CreateScreenState extends State<CreateScreen> {
       return;
     }
 
-    final startingPrice =
-        double.tryParse(_startingPriceController.text);
+    final startingPrice = double.tryParse(_startingPriceController.text);
 
-    final reservePrice =
-        double.tryParse(_reservePriceController.text);
+    final reservePrice = double.tryParse(_reservePriceController.text);
 
-    final increment =
-        double.tryParse(_incrementController.text);
+    final increment = double.tryParse(_incrementController.text);
 
-    if (startingPrice == null ||
-        reservePrice == null ||
-        increment == null) {
+    if (startingPrice == null || reservePrice == null || increment == null) {
       _showMessage('Enter valid pricing information.');
       return;
     }
 
-    if (startingPrice <= 0 ||
-        reservePrice < startingPrice ||
-        increment <= 0) {
+    if (startingPrice <= 0 || reservePrice < startingPrice || increment <= 0) {
       _showMessage(
         'Check your prices. Reserve price must be at least the starting price.',
       );
@@ -234,9 +205,7 @@ class _CreateScreenState extends State<CreateScreen> {
     });
 
     try {
-      final imagePaths = _images
-          .map((image) => image.path)
-          .toList();
+      final imagePaths = _images.map((image) => image.path).toList();
 
       await _auctionService.createAsset(
         title: _titleController.text.trim(),
@@ -279,9 +248,8 @@ class _CreateScreenState extends State<CreateScreen> {
   void _showMessage(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _formatDateTime(DateTime? date) {
@@ -294,12 +262,9 @@ class _CreateScreenState extends State<CreateScreen> {
         '${local.month.toString().padLeft(2, '0')}/'
         '${local.year}';
 
-    final hour = local.hour % 12 == 0
-        ? 12
-        : local.hour % 12;
+    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
 
-    final minute =
-        local.minute.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
 
     final period = local.hour >= 12 ? 'PM' : 'AM';
 
@@ -323,9 +288,7 @@ class _CreateScreenState extends State<CreateScreen> {
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: Colors.grey.withValues(alpha: 0.18),
-        ),
+        borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.18)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -337,27 +300,18 @@ class _CreateScreenState extends State<CreateScreen> {
     );
   }
 
-  Widget _sectionTitle(
-    String title,
-    String subtitle,
-  ) {
+  Widget _sectionTitle(String title, String subtitle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 5),
         Text(
           subtitle,
-          style: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 12,
-          ),
+          style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
         ),
       ],
     );
@@ -376,16 +330,11 @@ class _CreateScreenState extends State<CreateScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: Colors.grey.withValues(alpha: 0.2),
-          ),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            Icon(icon, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -393,9 +342,7 @@ class _CreateScreenState extends State<CreateScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 5),
                   Text(
@@ -437,19 +384,14 @@ class _CreateScreenState extends State<CreateScreen> {
           borderRadius: BorderRadius.circular(16),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              vertical: 28,
-              horizontal: 16,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: Theme.of(context).colorScheme.primary,
                 style: BorderStyle.solid,
               ),
-              color: Theme.of(context)
-                  .colorScheme
-                  .primary
+              color: Theme.of(context).colorScheme.primary
                   .withValues(alpha: 0.05),
             ),
             child: Column(
@@ -462,17 +404,12 @@ class _CreateScreenState extends State<CreateScreen> {
                 const SizedBox(height: 10),
                 const Text(
                   'Add asset photos',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   'Choose multiple images from your device',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
                 ),
               ],
             ),
@@ -484,9 +421,7 @@ class _CreateScreenState extends State<CreateScreen> {
 
           Text(
             '${_images.length} image(s) selected',
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
 
           const SizedBox(height: 12),
@@ -495,15 +430,13 @@ class _CreateScreenState extends State<CreateScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _images.length,
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
             ),
             itemBuilder: (context, index) {
-              final isPrimary =
-                  index == _primaryImageIndex;
+              final isPrimary = index == _primaryImageIndex;
 
               return Stack(
                 fit: StackFit.expand,
@@ -511,10 +444,7 @@ class _CreateScreenState extends State<CreateScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: kIsWeb
-                        ? Image.network(
-                            _images[index].path,
-                            fit: BoxFit.cover,
-                          )
+                        ? Image.network(_images[index].path, fit: BoxFit.cover)
                         : Image.file(
                             File(_images[index].path),
                             fit: BoxFit.cover,
@@ -573,9 +503,7 @@ class _CreateScreenState extends State<CreateScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                          color: isPrimary
-                              ? Colors.green
-                              : Colors.black54,
+                          color: isPrimary ? Colors.green : Colors.black54,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -605,9 +533,7 @@ class _CreateScreenState extends State<CreateScreen> {
       appBar: AppBar(
         title: const Text(
           'Create Listing',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
 
@@ -624,13 +550,9 @@ class _CreateScreenState extends State<CreateScreen> {
             const SizedBox(height: 24),
 
             // ASSET INFORMATION
-
             const Text(
               'Asset information',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 14),
@@ -688,10 +610,7 @@ class _CreateScreenState extends State<CreateScreen> {
               ),
               hint: const Text('Select a category'),
               items: _categories.map((category) {
-                return DropdownMenuItem(
-                  value: category,
-                  child: Text(category),
-                );
+                return DropdownMenuItem(value: category, child: Text(category));
               }).toList(),
               onChanged: (value) {
                 setState(() {
@@ -709,13 +628,9 @@ class _CreateScreenState extends State<CreateScreen> {
             const SizedBox(height: 28),
 
             // PRICING
-
             const Text(
               'Auction pricing',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 14),
@@ -749,14 +664,10 @@ class _CreateScreenState extends State<CreateScreen> {
                 final error = _validatePositiveNumber(value);
                 if (error != null) return error;
 
-                final starting = double.tryParse(
-                  _startingPriceController.text,
-                );
+                final starting = double.tryParse(_startingPriceController.text);
                 final reserve = double.tryParse(value ?? '');
 
-                if (starting != null &&
-                    reserve != null &&
-                    reserve < starting) {
+                if (starting != null && reserve != null && reserve < starting) {
                   return 'Reserve must be at least the starting price';
                 }
 
@@ -782,13 +693,9 @@ class _CreateScreenState extends State<CreateScreen> {
             const SizedBox(height: 28),
 
             // AUCTION SCHEDULE
-
             const Text(
               'Auction schedule',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 14),
@@ -812,31 +719,24 @@ class _CreateScreenState extends State<CreateScreen> {
             const SizedBox(height: 28),
 
             // IMAGES
-
             _buildImageSection(),
 
             const SizedBox(height: 32),
 
             // SUBMIT
-
             SizedBox(
               height: 54,
               child: ElevatedButton(
-                onPressed: _isSubmitting
-                    ? null
-                    : _submitListing,
+                onPressed: _isSubmitting ? null : _submitListing,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: _isSubmitting
-                    ? const CircularProgressIndicator(
-                        color: Colors.white,
-                      )
+                    ? const CircularProgressIndicator(color: Colors.white)
                     : const Text(
                         'Create Listing',
                         style: TextStyle(

@@ -20,6 +20,35 @@ class KYCReview(BaseModel):
     status: str  # 'approved' or 'rejected'
 
 
+@router.get("/")
+def list_kyc(
+    user: dict = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    if user["role"] != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only admins can view KYC submissions",
+        )
+
+    docs = session.exec(select(KYCDocument)).all()
+
+    return [
+        {
+            "kyc_id": d.kyc_id,
+            "user_id": d.user_id,
+            "document_type": d.document_type,
+            "document_number": d.document_number,
+            "file_path": d.file_path,
+            "status": d.status,
+            "submitted_at": d.submitted_at.isoformat() if d.submitted_at else None,
+            "reviewed_by": d.reviewed_by,
+            "reviewed_at": d.reviewed_at.isoformat() if d.reviewed_at else None,
+        }
+        for d in docs
+    ]
+
+
 @router.post("/submit", status_code=201)
 def submit_kyc(
     body: KYCCreate,
@@ -63,7 +92,6 @@ def review_kyc(
     doc.status = body.status
     doc.reviewed_by = user["id"]
     doc.reviewed_at = datetime.now(timezone.utc)
-    session.add(doc)
 
     target_user = session.get(User, doc.user_id)
     if target_user:

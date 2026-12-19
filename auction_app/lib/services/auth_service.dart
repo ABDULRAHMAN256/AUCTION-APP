@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -12,19 +11,12 @@ class AuthService {
     required String username,
     required String password,
   }) async {
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.login}',
-    );
+    final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.login}');
 
     final response = await http.post(
       url,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'username': username,
-        'password': password,
-      }),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'username': username, 'password': password}),
     );
 
     final data = jsonDecode(response.body);
@@ -37,9 +29,7 @@ class AuthService {
       return token;
     }
 
-    throw Exception(
-      data['detail'] ?? 'Login failed',
-    );
+    throw Exception(data['detail'] ?? 'Login failed');
   }
 
   // REGISTER
@@ -50,15 +40,11 @@ class AuthService {
     required String fullName,
     required String phone,
   }) async {
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.register}',
-    );
+    final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.register}');
 
     final response = await http.post(
       url,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'username': username,
         'email': email,
@@ -78,9 +64,7 @@ class AuthService {
       return token;
     }
 
-    throw Exception(
-      data['detail'] ?? 'Registration failed',
-    );
+    throw Exception(data['detail'] ?? 'Registration failed');
   }
 
   // SAVE JWT TOKEN
@@ -93,6 +77,28 @@ class AuthService {
   // RETRIEVE CURRENT USER ID
   Future<int?> getCurrentUserId() async {
     final token = await getToken();
+    Future<String?> getCurrentUserRole() async {
+      final token = await getToken();
+
+      if (token == null || token.isEmpty) {
+        return null;
+      }
+
+      final parts = token.split('.');
+
+      if (parts.length != 3) {
+        return null;
+      }
+
+      try {
+        final normalized = base64Url.normalize(parts[1]);
+        final payload = jsonDecode(utf8.decode(base64Url.decode(normalized)));
+
+        return payload['role']?.toString();
+      } catch (_) {
+        return null;
+      }
+    }
 
     if (token == null || token.isEmpty) {
       return null;
@@ -106,17 +112,14 @@ class AuthService {
 
     try {
       final normalized = base64Url.normalize(parts[1]);
-      final payload = jsonDecode(
-        utf8.decode(base64Url.decode(normalized)),
-      );
+      final payload = jsonDecode(utf8.decode(base64Url.decode(normalized)));
 
-      return int.tryParse(
-        payload['sub']?.toString() ?? '',
-      );
+      return int.tryParse(payload['sub']?.toString() ?? '');
     } catch (_) {
       return null;
     }
   }
+
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -131,9 +134,7 @@ class AuthService {
       throw Exception('Please log in again.');
     }
 
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}/api/auth/me',
-    );
+    final url = Uri.parse('${ApiConfig.baseUrl}/api/v1/auth/me');
 
     final response = await http.get(
       url,
@@ -149,9 +150,7 @@ class AuthService {
       return Map<String, dynamic>.from(data);
     }
 
-    throw Exception(
-      data['detail'] ?? 'Unable to load profile',
-    );
+    throw Exception(data['detail'] ?? 'Unable to load profile');
   }
 
   // UPDATE CURRENT USER PROFILE
@@ -167,9 +166,7 @@ class AuthService {
       throw Exception('Please log in again.');
     }
 
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}/api/auth/me',
-    );
+    final url = Uri.parse('${ApiConfig.baseUrl}/api/v1/auth/me');
 
     final response = await http.put(
       url,
@@ -191,10 +188,9 @@ class AuthService {
       return Map<String, dynamic>.from(data['user'] ?? data);
     }
 
-    throw Exception(
-      data['detail'] ?? 'Unable to update profile',
-    );
+    throw Exception(data['detail'] ?? 'Unable to update profile');
   }
+
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
@@ -205,9 +201,7 @@ class AuthService {
       throw Exception('Please log in again.');
     }
 
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}/api/auth/password',
-    );
+    final url = Uri.parse('${ApiConfig.baseUrl}/api/v1/auth/password');
 
     final response = await http.put(
       url,
@@ -227,9 +221,7 @@ class AuthService {
       return;
     }
 
-    throw Exception(
-      data['detail'] ?? 'Unable to change password',
-    );
+    throw Exception(data['detail'] ?? 'Unable to change password');
   }
 
   Future<void> logout() async {

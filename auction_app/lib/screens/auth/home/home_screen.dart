@@ -18,8 +18,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final AuctionService _auctionService = AuctionService();
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   List<Auction> _auctions = [];
 
@@ -37,11 +36,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<String> _categories = [
     'All',
     'Vehicles',
-    'Machinery',
-    'Property',
-    'Electronics',
-    'Furniture',
-    'Other',
+    'Equipment',
+    'Real Estate',
   ];
 
   @override
@@ -54,9 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // LOAD AUCTIONS
   // --------------------------------------------------
 
-  Future<void> _loadAuctions({
-    bool showLoading = true,
-  }) async {
+  Future<void> _loadAuctions({bool showLoading = true}) async {
     final currentRequest = ++_requestNumber;
 
     if (showLoading && _auctions.isEmpty) {
@@ -71,12 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     try {
       final auctions = await _auctionService.getAuctions(
-        status: _selectedStatus == 'all'
-            ? null
-            : _selectedStatus,
-        search: _searchQuery.isEmpty
-            ? null
-            : _searchQuery,
+        status: _selectedStatus == 'all' ? null : _selectedStatus,
+        search: _searchQuery.isEmpty ? null : _searchQuery,
       );
 
       if (!mounted || currentRequest != _requestNumber) {
@@ -110,12 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _searchDebounce?.cancel();
 
-    _searchDebounce = Timer(
-      const Duration(milliseconds: 450),
-      () {
-        _loadAuctions(showLoading: false);
-      },
-    );
+    _searchDebounce = Timer(const Duration(milliseconds: 450), () {
+      _loadAuctions(showLoading: false);
+    });
   }
 
   // --------------------------------------------------
@@ -142,24 +129,18 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // TEMPORARY CATEGORY DETECTION
-  //
-  // This uses title and description keywords.
-  // Proper production filtering should use category_id
-  // from your database.
-
   String _detectCategory(Auction auction) {
     switch (auction.categoryId) {
       case 1:
         return 'Vehicles';
       case 2:
-        return 'Property';
+        return 'Real Estate';
       case 3:
-        return 'Machinery';
+        return 'Equipment';
     }
-    final text = (
-      '${auction.title} ${auction.description ?? ''}'
-    ).toLowerCase();
+
+    final text = ('${auction.title} ${auction.description ?? ''}')
+        .toLowerCase();
 
     if (_containsAny(text, [
       'car',
@@ -186,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
       'loader',
       'crane',
     ])) {
-      return 'Machinery';
+      return 'Equipment';
     }
 
     if (_containsAny(text, [
@@ -199,44 +180,14 @@ class _HomeScreenState extends State<HomeScreen> {
       'acre',
       'apartment',
     ])) {
-      return 'Property';
+      return 'Real Estate';
     }
 
-    if (_containsAny(text, [
-      'laptop',
-      'computer',
-      'phone',
-      'television',
-      'tv',
-      'electronics',
-      'printer',
-      'monitor',
-    ])) {
-      return 'Electronics';
-    }
-
-    if (_containsAny(text, [
-      'sofa',
-      'chair',
-      'table',
-      'furniture',
-      'bed',
-      'cabinet',
-      'desk',
-    ])) {
-      return 'Furniture';
-    }
-
-    return 'Other';
+    return 'Equipment';
   }
 
-  bool _containsAny(
-    String text,
-    List<String> keywords,
-  ) {
-    return keywords.any(
-      (keyword) => text.contains(keyword),
-    );
+  bool _containsAny(String text, List<String> keywords) {
+    return keywords.any((keyword) => text.contains(keyword));
   }
 
   // --------------------------------------------------
@@ -249,8 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return _auctions.where((auction) {
-      return _detectCategory(auction) ==
-          _selectedCategory;
+      return _detectCategory(auction) == _selectedCategory;
     }).toList();
   }
 
@@ -262,22 +212,12 @@ class _HomeScreenState extends State<HomeScreen> {
     switch (category) {
       case 'All':
         return Icons.grid_view_rounded;
-
       case 'Vehicles':
         return Icons.directions_car_rounded;
-
-      case 'Machinery':
+      case 'Equipment':
         return Icons.construction_rounded;
-
-      case 'Property':
+      case 'Real Estate':
         return Icons.apartment_rounded;
-
-      case 'Electronics':
-        return Icons.devices_rounded;
-
-      case 'Furniture':
-        return Icons.chair_rounded;
-
       default:
         return Icons.category_rounded;
     }
@@ -288,30 +228,22 @@ class _HomeScreenState extends State<HomeScreen> {
   // --------------------------------------------------
 
   Widget _buildStatusFilters() {
-    final statuses = [
-      'all',
-      'live',
-      'upcoming',
-      'sold',
-    ];
+    final statuses = ['all', 'live', 'upcoming', 'sold'];
 
     return SizedBox(
       height: 42,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: statuses.length,
-        separatorBuilder: (_, _) =>
-            const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final status = statuses[index];
 
-          final selected =
-              _selectedStatus == status;
+          final selected = _selectedStatus == status;
 
           final label = status == 'all'
               ? 'All auctions'
-              : status[0].toUpperCase() +
-                  status.substring(1);
+              : status[0].toUpperCase() + status.substring(1);
 
           return ChoiceChip(
             label: Text(label),
@@ -319,19 +251,13 @@ class _HomeScreenState extends State<HomeScreen> {
             onSelected: (_) {
               _selectStatus(status);
             },
-            selectedColor:
-                Theme.of(context).colorScheme.primary,
-            backgroundColor:
-                Theme.of(context).colorScheme.surface,
+            selectedColor: Theme.of(context).colorScheme.primary,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             labelStyle: TextStyle(
               color: selected
                   ? Colors.white
-                  : Theme.of(context)
-                      .colorScheme
-                      .onSurface,
-              fontWeight: selected
-                  ? FontWeight.w600
-                  : FontWeight.normal,
+                  : Theme.of(context).colorScheme.onSurface,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
             ),
             side: BorderSide(
               color: selected
@@ -354,53 +280,40 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _categories.length,
-        separatorBuilder: (_, _) =>
-            const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final category = _categories[index];
 
-          final selected =
-              category == _selectedCategory;
+          final selected = category == _selectedCategory;
 
           return GestureDetector(
             onTap: () {
               _selectCategory(category);
             },
             child: AnimatedContainer(
-              duration:
-                  const Duration(milliseconds: 200),
+              duration: const Duration(milliseconds: 200),
               width: 82,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: selected
-                    ? Theme.of(context)
-                        .colorScheme
-                        .primary
-                    : Theme.of(context)
-                        .colorScheme
-                        .surface,
-                borderRadius:
-                    BorderRadius.circular(16),
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: selected
                       ? Colors.transparent
-                      : Colors.grey.withValues(
-                          alpha: 0.2,
-                        ),
+                      : Colors.grey.withValues(alpha: 0.2),
                 ),
               ),
               child: Column(
-                mainAxisAlignment:
-                    MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     _categoryIcon(category),
                     size: 26,
                     color: selected
                         ? Colors.white
-                        : Theme.of(context)
-                            .colorScheme
-                            .primary,
+                        : Theme.of(context).colorScheme.primary,
                   ),
 
                   const SizedBox(height: 8),
@@ -412,14 +325,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
-                      fontWeight: selected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: selected
                           ? Colors.white
-                          : Theme.of(context)
-                              .colorScheme
-                              .onSurface,
+                          : Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -441,29 +350,21 @@ class _HomeScreenState extends State<HomeScreen> {
       onChanged: _onSearchChanged,
       decoration: InputDecoration(
         hintText: 'Search auctions...',
-        prefixIcon: const Icon(
-          Icons.search_rounded,
-        ),
-        suffixIcon:
-            _searchController.text.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(
-                      Icons.close_rounded,
-                    ),
-                    onPressed: () {
-                      _searchController.clear();
+        prefixIcon: const Icon(Icons.search_rounded),
+        suffixIcon: _searchController.text.isNotEmpty
+            ? IconButton(
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () {
+                  _searchController.clear();
 
-                      _onSearchChanged('');
-                    },
-                  )
-                : null,
+                  _onSearchChanged('');
+                },
+              )
+            : null,
         filled: true,
-        fillColor: Theme.of(context)
-            .colorScheme
-            .surface,
+        fillColor: Theme.of(context).colorScheme.surface,
         border: OutlineInputBorder(
-          borderRadius:
-              BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
       ),
@@ -482,26 +383,21 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return ListView.builder(
-      physics:
-          const NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: auctions.length,
       itemBuilder: (context, index) {
         final auction = auctions[index];
 
         return Padding(
-          padding:
-              const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.only(bottom: 16),
           child: AuctionCard(
             auction: auction,
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) =>
-                      AuctionDetailScreen(
-                    auction: auction,
-                  ),
+                  builder: (_) => AuctionDetailScreen(auction: auction),
                 ),
               );
             },
@@ -517,35 +413,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildEmptyState() {
     return Padding(
-      padding:
-          const EdgeInsets.symmetric(vertical: 50),
+      padding: const EdgeInsets.symmetric(vertical: 50),
       child: Column(
         children: [
           Icon(
             Icons.search_off_rounded,
             size: 55,
-            color: Colors.grey.withValues(
-              alpha: 0.6,
-            ),
+            color: Colors.grey.withValues(alpha: 0.6),
           ),
 
           const SizedBox(height: 16),
 
           const Text(
             'No auctions found',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 8),
 
           Text(
             'Try another category or search.',
-            style: TextStyle(
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(color: Colors.grey.shade600),
           ),
 
           const SizedBox(height: 16),
@@ -562,9 +450,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               _loadAuctions();
             },
-            child: const Text(
-              'Clear all filters',
-            ),
+            child: const Text('Clear all filters'),
           ),
         ],
       ),
@@ -592,10 +478,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const Text(
               'Unable to load auctions',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
 
             const SizedBox(height: 8),
@@ -629,9 +512,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text(
           'Auction Marketplace',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -640,17 +521,14 @@ class _HomeScreenState extends State<HomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      const NotificationsScreen(),
+                  builder: (context) => const NotificationsScreen(),
                 ),
               );
             },
           ),
           IconButton(
             onPressed: () {
-              _loadAuctions(
-                showLoading: false,
-              );
+              _loadAuctions(showLoading: false);
             },
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -658,13 +536,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       body: RefreshIndicator(
-        onRefresh: () => _loadAuctions(
-          showLoading: false,
-        ),
+        onRefresh: () => _loadAuctions(showLoading: false),
 
         child: ListView(
-          padding:
-              const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           children: [
             // SEARCH
             _buildSearchBar(),
@@ -677,19 +552,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Expanded(
                   child: Text(
                     'Categories',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
 
                 Text(
                   'Browse assets',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
                 ),
               ],
             ),
@@ -704,10 +573,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // STATUS HEADER
             const Text(
               'Auctions',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 14),
@@ -723,10 +589,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: Text(
                     '${_filteredAuctions.length} auctions found',
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                   ),
                 ),
 
@@ -734,9 +597,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     _selectedCategory,
                     style: TextStyle(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary,
+                      color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -746,20 +607,12 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
 
             // CONTENT
-            if (_isLoading &&
-                _auctions.isEmpty)
+            if (_isLoading && _auctions.isEmpty)
               const Padding(
-                padding:
-                    EdgeInsets.symmetric(
-                  vertical: 60,
-                ),
-                child: Center(
-                  child:
-                      CircularProgressIndicator(),
-                ),
+                padding: EdgeInsets.symmetric(vertical: 60),
+                child: Center(child: CircularProgressIndicator()),
               )
-            else if (_error != null &&
-                _auctions.isEmpty)
+            else if (_error != null && _auctions.isEmpty)
               _buildErrorState()
             else
               _buildAuctionList(),

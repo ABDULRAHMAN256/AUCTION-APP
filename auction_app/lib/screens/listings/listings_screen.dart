@@ -1,8 +1,8 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import 'edit_listing_screen.dart';
 import '../../models/auction.dart';
 import '../../services/auction_service.dart';
@@ -17,8 +17,7 @@ class ListingsScreen extends StatefulWidget {
 
 class _ListingsScreenState extends State<ListingsScreen> {
   final AuctionService _auctionService = AuctionService();
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   List<Auction> _auctions = [];
 
@@ -26,17 +25,12 @@ class _ListingsScreenState extends State<ListingsScreen> {
   String? _error;
 
   String _selectedStatus = 'all';
+  String _searchQuery = '';
 
-  Timer? _searchDebounce;
   int _requestNumber = 0;
 
-  final List<String> _statuses = [
-    'all',
-    'live',
-    'upcoming',
-    'ended',
-    'sold',
-  ];
+  final List<String> _statuses = ['all', 'live', 'upcoming', 'ended', 'sold'];
+
   @override
   void initState() {
     super.initState();
@@ -47,9 +41,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
   // LOAD LISTINGS
   // ==================================================
 
-  Future<void> _loadListings({
-    bool showLoading = true,
-  }) async {
+  Future<void> _loadListings({bool showLoading = true}) async {
     final request = ++_requestNumber;
 
     if (showLoading && _auctions.isEmpty) {
@@ -90,14 +82,26 @@ class _ListingsScreenState extends State<ListingsScreen> {
   // ==================================================
 
   void _onSearchChanged(String value) {
-    _searchDebounce?.cancel();
+    setState(() {
+      _searchQuery = value.trim();
+    });
+  }
 
-    _searchDebounce = Timer(
-      const Duration(milliseconds: 450),
-      () {
-        _loadListings(showLoading: false);
-      },
-    );
+  List<Auction> get _filteredAuctions {
+    var result = _auctions;
+
+    if (_selectedStatus != 'all') {
+      result = result
+          .where((a) => _effectiveStatus(a) == _selectedStatus)
+          .toList();
+    }
+
+    if (_searchQuery.isNotEmpty) {
+      final q = _searchQuery.toLowerCase();
+      result = result.where((a) => a.title.toLowerCase().contains(q)).toList();
+    }
+
+    return result;
   }
 
   // ==================================================
@@ -108,8 +112,6 @@ class _ListingsScreenState extends State<ListingsScreen> {
     setState(() {
       _selectedStatus = status;
     });
-
-    _loadListings();
   }
 
   // ==================================================
@@ -119,8 +121,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
   String _effectiveStatus(Auction auction) {
     final status = auction.status.toLowerCase();
 
-    if (status == 'live' &&
-        auction.endTime.isBefore(DateTime.now())) {
+    if (status == 'live' && auction.endTime.isBefore(DateTime.now())) {
       return 'ended';
     }
 
@@ -184,11 +185,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
   void _viewDetails(Auction auction) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => AuctionDetailScreen(
-          auction: auction,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => AuctionDetailScreen(auction: auction)),
     );
   }
 
@@ -221,15 +218,52 @@ class _ListingsScreenState extends State<ListingsScreen> {
   }
 
   // ==================================================
+  // DELETE
+  // ==================================================
+
+  Future<void> _deleteListing(Auction auction) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete listing?'),
+        content: Text('This will permanently remove "${auction.title}".'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await _auctionService.deleteAsset(auction.assetId);
+      if (!mounted) return;
+      _showMessage('Listing deleted.');
+      await _loadListings(showLoading: false);
+    } catch (e) {
+      if (!mounted) return;
+      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  // ==================================================
   // MESSAGE
   // ==================================================
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   // ==================================================
@@ -272,23 +306,20 @@ class _ListingsScreenState extends State<ListingsScreen> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _statuses.length,
-        separatorBuilder: (_, _) =>
-            const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final status = _statuses[index];
           final selected = status == _selectedStatus;
 
           final label = status == 'all'
               ? 'All'
-              : status[0].toUpperCase() +
-                  status.substring(1);
+              : status[0].toUpperCase() + status.substring(1);
 
           return ChoiceChip(
             label: Text(label),
             selected: selected,
             onSelected: (_) => _selectStatus(status),
-            selectedColor:
-                Theme.of(context).colorScheme.primary,
+            selectedColor: Theme.of(context).colorScheme.primary,
             labelStyle: TextStyle(
               color: selected
                   ? Colors.white
@@ -312,9 +343,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       elevation: 1,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -322,8 +351,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
           SizedBox(
             height: 180,
             width: double.infinity,
-            child: auction.imageUrl != null &&
-                    auction.imageUrl!.isNotEmpty
+            child: auction.imageUrl != null && auction.imageUrl!.isNotEmpty
                 ? Image.network(
                     auction.imageUrl!,
                     fit: BoxFit.cover,
@@ -393,10 +421,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
                     auction.description!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
                   ),
 
                 const SizedBox(height: 14),
@@ -404,10 +429,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
                 // PRICE
                 Text(
                   'Current price',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
                 ),
 
                 const SizedBox(height: 4),
@@ -426,10 +448,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
                 // END TIME
                 Row(
                   children: [
-                    const Icon(
-                      Icons.schedule,
-                      size: 15,
-                    ),
+                    const Icon(Icons.schedule, size: 15),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -451,9 +470,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _viewDetails(auction),
-                        icon: const Icon(
-                          Icons.visibility_outlined,
-                        ),
+                        icon: const Icon(Icons.visibility_outlined),
                         label: const Text('View details'),
                       ),
                     ),
@@ -463,13 +480,29 @@ class _ListingsScreenState extends State<ListingsScreen> {
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () => _editListing(auction),
-                        icon: const Icon(
-                          Icons.edit_outlined,
-                        ),
+                        icon: const Icon(Icons.edit_outlined),
                         label: const Text('Edit'),
                       ),
                     ),
                   ],
+                ),
+
+                const SizedBox(height: 10),
+
+                // DELETE
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _deleteListing(auction),
+                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                    label: const Text(
+                      'Delete',
+                      style: TextStyle(color: Colors.red),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.red),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -483,11 +516,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
     return Container(
       color: Colors.grey.withValues(alpha: 0.12),
       child: const Center(
-        child: Icon(
-          Icons.image_outlined,
-          size: 55,
-          color: Colors.grey,
-        ),
+        child: Icon(Icons.image_outlined, size: 55, color: Colors.grey),
       ),
     );
   }
@@ -501,29 +530,20 @@ class _ListingsScreenState extends State<ListingsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 60),
       child: Column(
         children: [
-          const Icon(
-            Icons.inventory_2_outlined,
-            size: 60,
-            color: Colors.grey,
-          ),
+          const Icon(Icons.inventory_2_outlined, size: 60, color: Colors.grey),
 
           const SizedBox(height: 16),
 
           const Text(
             'No listings found',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 8),
 
           Text(
             'Your listings will appear here.',
-            style: TextStyle(
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(color: Colors.grey.shade600),
           ),
         ],
       ),
@@ -539,34 +559,22 @@ class _ListingsScreenState extends State<ListingsScreen> {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          const Icon(
-            Icons.error_outline,
-            size: 50,
-            color: Colors.red,
-          ),
+          const Icon(Icons.error_outline, size: 50, color: Colors.red),
 
           const SizedBox(height: 12),
 
           const Text(
             'Unable to load listings',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 12),
 
-          Text(
-            _error ?? '',
-            textAlign: TextAlign.center,
-          ),
+          Text(_error ?? '', textAlign: TextAlign.center),
 
           const SizedBox(height: 16),
 
-          ElevatedButton(
-            onPressed: _loadListings,
-            child: const Text('Retry'),
-          ),
+          ElevatedButton(onPressed: _loadListings, child: const Text('Retry')),
         ],
       ),
     );
@@ -582,9 +590,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
       appBar: AppBar(
         title: const Text(
           'My Listings',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -597,28 +603,21 @@ class _ListingsScreenState extends State<ListingsScreen> {
       ),
 
       body: RefreshIndicator(
-        onRefresh: () => _loadListings(
-          showLoading: false,
-        ),
+        onRefresh: () => _loadListings(showLoading: false),
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             // HEADER
             const Text(
               'Manage your auctions',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 6),
 
             Text(
               'Track, review and manage your assets.',
-              style: TextStyle(
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(color: Colors.grey.shade600),
             ),
 
             const SizedBox(height: 20),
@@ -635,11 +634,8 @@ class _ListingsScreenState extends State<ListingsScreen> {
 
             // COUNT
             Text(
-              '${_auctions.length} listings',
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 13,
-              ),
+              '${_filteredAuctions.length} listings',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
             ),
 
             const SizedBox(height: 14),
@@ -648,16 +644,14 @@ class _ListingsScreenState extends State<ListingsScreen> {
             if (_isLoading && _auctions.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 60),
-                child: Center(
-                  child: CircularProgressIndicator(),
-                ),
+                child: Center(child: CircularProgressIndicator()),
               )
             else if (_error != null && _auctions.isEmpty)
               _buildError()
-            else if (_auctions.isEmpty)
+            else if (_filteredAuctions.isEmpty)
               _buildEmptyState()
             else
-              ..._auctions.map(_buildListingCard),
+              ..._filteredAuctions.map(_buildListingCard),
           ],
         ),
       ),
@@ -666,7 +660,6 @@ class _ListingsScreenState extends State<ListingsScreen> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }

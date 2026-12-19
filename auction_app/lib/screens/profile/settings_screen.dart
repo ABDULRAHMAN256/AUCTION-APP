@@ -10,6 +10,7 @@ import '../my_bids/my_bids_screen.dart';
 import 'edit_profile_screen.dart';
 import 'security_settings_screen.dart';
 import '../auctions/notifications/notifications_screen.dart';
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -45,8 +46,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
 
       setState(() {
-        _username = data['_username']?.toString() ?? _username;
-        _email = data['_email']?.toString() ?? _email;
+        _username = data['username']?.toString() ?? _username;
+        _email = data['email']?.toString() ?? _email;
         _fullName = data['full_name']?.toString() ?? _fullName;
         _phone = data['phone']?.toString() ?? _phone;
         _isLoading = false;
@@ -64,17 +65,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_error != null) {
       return Scaffold(
         body: Center(
-          child: Text(_error!),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 50, color: Colors.red),
+                const SizedBox(height: 12),
+                Text(_error!, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: _loadProfile,
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }
@@ -89,11 +101,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       appBar: AppBar(
         title: const Text(
           'Settings',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
+        backgroundColor:
+            Theme.of(context).appBarTheme.backgroundColor ??
             Theme.of(context).colorScheme.surface,
         elevation: 0,
       ),
@@ -129,11 +140,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             Center(
               child: Text(
-                'Auction App • Version 1.0.0',
-                style: TextStyle(
-                  color: Colors.grey.shade500,
-                  fontSize: 12,
-                ),
+                'Auction App â€¢ Version 1.0.0',
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
               ),
             ),
 
@@ -183,39 +191,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Text(
             _fullName,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 6),
 
           Text(
             '@$_username',
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
           ),
 
           const SizedBox(height: 6),
 
           Text(
             _email,
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
           ),
 
           const SizedBox(height: 16),
 
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.green.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(30),
@@ -223,11 +219,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.verified_user,
-                  color: Colors.green,
-                  size: 16,
-                ),
+                Icon(Icons.verified_user, color: Colors.green, size: 16),
                 SizedBox(width: 6),
                 Text(
                   'Account Active',
@@ -251,12 +243,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               label: const Text('Edit Profile'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.navy,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                ),
-                side: const BorderSide(
-                  color: AppTheme.navy,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                side: const BorderSide(color: AppTheme.navy),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -307,12 +295,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) =>
-                    SecuritySettingsScreen(
+                builder: (context) => SecuritySettingsScreen(
                   onChangePassword: (data) async {
                     await _authService.changePassword(
-                      currentPassword:
-                          data.currentPassword,
+                      currentPassword: data.currentPassword,
                       newPassword: data.newPassword,
                     );
                   },
@@ -340,10 +326,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    const ListingsScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const ListingsScreen()),
             );
           },
         ),
@@ -355,10 +338,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    const MyBidsScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const MyBidsScreen()),
             );
           },
         ),
@@ -382,8 +362,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) =>
-                    const NotificationsScreen(),
+                builder: (context) => const NotificationsScreen(),
               ),
             );
           },
@@ -393,36 +372,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
           icon: Icons.language,
           title: 'Language',
           subtitle: 'English',
-         onTap: () async {
-  final selectedLanguage = await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const LanguageScreen(),
-    ),
-  );
+          onTap: () async {
+            final selectedLanguage = await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const LanguageScreen()),
+            );
 
-  if (selectedLanguage != null) {
-    // Language selected successfully
-  }
-},
+            if (selectedLanguage != null) {
+              // Language selected successfully
+            }
+          },
         ),
 
         _buildMenuItem(
           icon: Icons.palette_outlined,
           title: 'Appearance',
           subtitle: 'Theme preferences',
-         onTap: () async {
-  final selectedTheme = await Navigator.push<ThemeMode>(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const ThemeSettingsScreen(),
-    ),
-  );
+          onTap: () async {
+            final selectedTheme = await Navigator.push<ThemeMode>(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ThemeSettingsScreen(),
+              ),
+            );
 
-  if (selectedTheme != null) {
-    // We will connect this to the app-wide theme manager.
-  }
-},
+            if (selectedTheme != null) {
+              // We will connect this to the app-wide theme manager.
+            }
+          },
         ),
       ],
     );
@@ -463,8 +440,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   actions: [
                     TextButton(
-                      onPressed: () =>
-                          Navigator.pop(context),
+                      onPressed: () => Navigator.pop(context),
                       child: const Text('Close'),
                     ),
                   ],
@@ -489,16 +465,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: 4,
-            bottom: 12,
-          ),
+          padding: const EdgeInsets.only(left: 4, bottom: 12),
           child: Text(
             title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ),
 
@@ -507,9 +477,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(18),
           ),
-          child: Column(
-            children: children,
-          ),
+          child: Column(children: children),
         ),
       ],
     );
@@ -531,19 +499,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 15,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
           child: Row(
             children: [
               Container(
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
+                  color: Theme.of(context).colorScheme.primary
                       .withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -581,10 +544,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              Icon(
-                Icons.chevron_right,
-                color: Colors.grey.shade400,
-              ),
+              Icon(Icons.chevron_right, color: Colors.grey.shade400),
             ],
           ),
         ),
@@ -618,22 +578,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (!mounted) return;
 
             setState(() {
-              _fullName = result['full_name']?.toString() ??
-                  data.fullName;
-              _username = result['username']?.toString() ??
-                  data.username;
-              _email = result['email']?.toString() ??
-                  data.email;
-              _phone = result['phone']?.toString() ??
-                  data.phone;
+              _fullName = result['full_name']?.toString() ?? data.fullName;
+              _username = result['username']?.toString() ?? data.username;
+              _email = result['email']?.toString() ?? data.email;
+              _phone = result['phone']?.toString() ?? data.phone;
             });
 
             if (!mounted) return;
 
             messenger.showSnackBar(
-              const SnackBar(
-                content: Text('Profile updated successfully.'),
-              ),
+              const SnackBar(content: Text('Profile updated successfully.')),
             );
           },
         ),
@@ -666,7 +620,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-
   // --------------------------------------------------
   // LOGOUT
   // --------------------------------------------------
@@ -676,24 +629,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       width: double.infinity,
       child: OutlinedButton.icon(
         onPressed: () => _confirmLogout(context),
-        icon: const Icon(
-          Icons.logout,
-          color: Colors.red,
-        ),
+        icon: const Icon(Icons.logout, color: Colors.red),
         label: const Text(
           'Logout',
-          style: TextStyle(
-            color: Colors.red,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
         ),
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(
-            vertical: 16,
-          ),
-          side: BorderSide(
-            color: Colors.red.withValues(alpha: 0.3),
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          side: BorderSide(color: Colors.red.withValues(alpha: 0.3)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -708,9 +651,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Logout'),
-          content: const Text(
-            'Are you sure you want to logout?',
-          ),
+          content: const Text('Are you sure you want to logout?'),
           actions: [
             TextButton(
               onPressed: () {
@@ -729,10 +670,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        const LoginScreen(),
-                  ),
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
                   (route) => false,
                 );
               },

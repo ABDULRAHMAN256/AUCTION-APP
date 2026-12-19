@@ -1,6 +1,7 @@
-
 import 'dart:convert';
+
 import '../models/auction_details.dart';
+
 import 'package:http/http.dart' as http;
 
 import '../core/constants/api_config.dart';
@@ -45,26 +46,17 @@ class AuctionService {
       queryParameters['category'] = category;
     }
 
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.assets}',
-    ).replace(
-      queryParameters: queryParameters.isEmpty
-          ? null
-          : queryParameters,
+    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.assets}').replace(
+      queryParameters: queryParameters.isEmpty ? null : queryParameters,
     );
 
-    final response = await http.get(
-      uri,
-      headers: headers,
-    );
+    final response = await http.get(uri, headers: headers);
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
 
       return data.map((item) {
-        return Auction.fromJson(
-          item as Map<String, dynamic>,
-        );
+        return Auction.fromJson(item as Map<String, dynamic>);
       }).toList();
     }
 
@@ -89,9 +81,7 @@ class AuctionService {
   }) async {
     final headers = await _headersForCreate();
 
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/api/assets/',
-    );
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/v1/assets/');
 
     final response = await http.post(
       uri,
@@ -140,33 +130,27 @@ class AuctionService {
     switch (category) {
       case 'Vehicles':
         return 1;
-      case 'Land & Property':
+      case 'Real Estate':
         return 2;
-      case 'Heavy Machinery':
+      case 'Equipment':
         return 3;
       default:
         return 3;
     }
   }
+
   Future<List<Auction>> getMyListings() async {
     final headers = await _headersForCreate();
 
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/api/assets/mine',
-    );
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/v1/assets/mine');
 
-    final response = await http.get(
-      uri,
-      headers: headers,
-    );
+    final response = await http.get(uri, headers: headers);
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
 
       return data.map((item) {
-        return Auction.fromJson(
-          item as Map<String, dynamic>,
-        );
+        return Auction.fromJson(item as Map<String, dynamic>);
       }).toList();
     }
 
@@ -186,9 +170,7 @@ class AuctionService {
   }) async {
     final headers = await _headersForCreate();
 
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/api/assets/$assetId',
-    );
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/v1/assets/$assetId');
 
     final response = await http.put(
       uri,
@@ -214,43 +196,58 @@ class AuctionService {
     throw Exception(message);
   }
 
+  // DELETE LISTING
+  Future<void> deleteAsset(int assetId) async {
+    final headers = await _headersForCreate();
+
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/v1/assets/$assetId');
+
+    final response = await http.delete(uri, headers: headers);
+
+    if (response.statusCode == 200 || response.statusCode == 204) {
+      return;
+    }
+
+    String message = 'Unable to delete listing.';
+    try {
+      final data = jsonDecode(response.body);
+      message = data['detail']?.toString() ?? message;
+    } catch (_) {}
+
+    throw Exception(message);
+  }
+
   Future<AuctionDetails> getAuctionDetails(int assetId) async {
-  final token = await _authService.getToken();
+    final token = await _authService.getToken();
 
-  if (token == null || token.isEmpty) {
-    throw Exception('Please log in again.');
-  }
+    if (token == null || token.isEmpty) {
+      throw Exception('Please log in again.');
+    }
 
-  final uri = Uri.parse(
-    '${ApiConfig.baseUrl}${ApiConfig.assets}$assetId',
-  );
+    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.assets}$assetId');
 
-  final response = await http.get(
-    uri,
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    },
-  );
-
-  if (response.statusCode == 200) {
-    final data = jsonDecode(response.body);
-
-    return AuctionDetails.fromJson(
-      Map<String, dynamic>.from(data),
+    final response = await http.get(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
     );
-  }
 
-  if (response.statusCode == 401) {
-    throw Exception('Your session has expired. Please log in again.');
-  }
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
 
-  if (response.statusCode == 404) {
-    throw Exception('Auction not found.');
-  }
+      return AuctionDetails.fromJson(Map<String, dynamic>.from(data));
+    }
 
-  throw Exception(
-    'Could not load auction details: ${response.statusCode}',
-  );
-}
+    if (response.statusCode == 401) {
+      throw Exception('Your session has expired. Please log in again.');
+    }
+
+    if (response.statusCode == 404) {
+      throw Exception('Auction not found.');
+    }
+
+    throw Exception('Could not load auction details: ${response.statusCode}');
+  }
 }
