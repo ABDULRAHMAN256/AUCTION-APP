@@ -11,6 +11,25 @@ from datetime import datetime, timezone
 router = APIRouter()
 
 
+def _serialize_assets(assets, session: Session):
+    if not assets:
+        return []
+
+    images = session.exec(
+        select(AssetImage)
+        .where(AssetImage.asset_id.in_([asset.asset_id for asset in assets]))
+        .order_by(AssetImage.is_primary.desc(), AssetImage.image_id)
+    ).all()
+    image_urls = {}
+    for image in images:
+        image_urls.setdefault(image.asset_id, image.file_path)
+
+    return [
+        {**asset.model_dump(), "image_url": image_urls.get(asset.asset_id)}
+        for asset in assets
+    ]
+
+
 class AssetCreate(BaseModel):
     category_id: int
     title: str
@@ -53,22 +72,18 @@ def list_assets(
     if status and status in ("draft", "scheduled", "active", "closed", "sold"):
         statement = statement.where(Asset.status == status)
     assets = session.exec(statement).all()
-    if not assets:
-        return []
+    return _serialize_assets(assets, session)
 
-    images = session.exec(
-        select(AssetImage)
-        .where(AssetImage.asset_id.in_([asset.asset_id for asset in assets]))
-        .order_by(AssetImage.is_primary.desc(), AssetImage.image_id)
+
+@router.get("/mine")
+def list_my_assets(
+    user: dict = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    assets = session.exec(
+        select(Asset).where(Asset.seller_id == user["id"])
     ).all()
-    image_urls = {}
-    for image in images:
-        image_urls.setdefault(image.asset_id, image.file_path)
-
-    return [
-        {**asset.model_dump(), "image_url": image_urls.get(asset.asset_id)}
-        for asset in assets
-    ]
+    return _serialize_assets(assets, session)
 
 
 @router.get("/{asset_id}")
@@ -90,8 +105,8 @@ def create_asset(
     if user["role"] == "admin":
         raise HTTPException(status_code=403, detail="Administrators cannot list assets. The admin oversees the platform.")
 
-    if user["role"] not in ("seller", "both", "admin"):
-        raise HTTPException(status_code=403, detail="Only sellers can create assets")
+    if user["role"] not in ("user", "bidder", "seller", "both"):
+        raise HTTPException(status_code=403, detail="Your account cannot create listings")
 
     # KYC gate — must be approved
     seller = session.get(User, user["id"])
@@ -142,8 +157,8 @@ def update_asset(
     user: dict = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    if user["role"] not in ("seller", "both", "admin"):
-        raise HTTPException(status_code=403, detail="Only sellers can update assets")
+    if user["role"] not in ("user", "bidder", "seller", "both", "admin"):
+        raise HTTPException(status_code=403, detail="Your account cannot update listings")
 
     asset = session.get(Asset, asset_id)
     if not asset:
@@ -178,8 +193,8 @@ def delete_asset(
     user: dict = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    if user["role"] not in ("seller", "both", "admin"):
-        raise HTTPException(status_code=403, detail="Only sellers can delete assets")
+    if user["role"] not in ("user", "bidder", "seller", "both", "admin"):
+        raise HTTPException(status_code=403, detail="Your account cannot delete listings")
 
     asset = session.get(Asset, asset_id)
     if not asset:
