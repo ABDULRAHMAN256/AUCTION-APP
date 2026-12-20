@@ -3,12 +3,11 @@
 A real-time auction platform for Uganda public assets: government vehicles, land, and equipment. Sellers list assets, bidders register, complete KYC, place deposits, and bid. Every bid is recorded atomically with `BEGIN IMMEDIATE` to prevent race conditions. The auction engine is FastAPI + SQLite + SQLModel, and the mobile client is Flutter.
 
 ## Group Members
-
-| Name | Registration No. | Role |
-|---|---|---|
-| Kivumbi Adrian | 241-21301-7621 | Backend Lead |
-| Odong Jamil | 241-22302-7141 | Flutter Lead |
-| Nabukeera Mariam | 241-22302-7041 | Analyst & Integration Lead |
+| Name | Registration No. | Course | Role |
+|------|------------------|--------|------|
+| Kivumbi Adrian | 241-21301-7621 | BIT DAY | Backend Lead |
+| Odong Jamil | 241-22302-7141 | BIT DAY | Flutter Lead |
+| Nabukeera Mariam | 241-22302-7041 | BIT DAY | Analyst & Integration Lead |
 
 ## Project Idea
 
