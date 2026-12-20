@@ -15,7 +15,8 @@ from auth import (
 
 router = APIRouter()
 
-ALLOWED_ROLES = ("user", "bidder", "seller")
+# Only bidder and seller can self-register (admin is seeded only)
+ALLOWED_ROLES = ("bidder", "seller")
 
 
 class ProfileUpdate(BaseModel):
@@ -32,11 +33,11 @@ class PasswordUpdate(BaseModel):
 
 @router.post("/register", status_code=201)
 def register(body: RegisterRequest, session: Session = Depends(get_session)):
-    # Role whitelist — admin cannot self-register
+    # Role whitelist — admin cannot self-register, "both" is no longer allowed
     if body.role and body.role not in ALLOWED_ROLES:
         raise HTTPException(
             status_code=400,
-            detail=f"Role must be one of: {', '.join(ALLOWED_ROLES)}"
+            detail=f"Role must be one of: {', '.join(ALLOWED_ROLES)}",
         )
 
     existing = session.exec(
@@ -51,7 +52,7 @@ def register(body: RegisterRequest, session: Session = Depends(get_session)):
         password_hash=hash_password(body.password),
         full_name=body.full_name,
         phone=body.phone,
-        role=body.role or "both",
+        role=body.role or "bidder",   # default is now bidder
         kyc_status="pending",
         email_verified=False,
         created_at=datetime.now(timezone.utc),
@@ -86,7 +87,7 @@ def login(body: LoginRequest, session: Session = Depends(get_session)):
             "role": user.role,
             "kyc_status": user.kyc_status,
             "email_verified": user.email_verified,
-        }
+        },
     }
 
 
@@ -233,7 +234,10 @@ def verify_email(body: dict, session: Session = Depends(get_session)):
     if user.verification_code != code:
         raise HTTPException(status_code=400, detail="Invalid code")
 
-    if user.verification_code_expires_at and user.verification_code_expires_at < datetime.now(timezone.utc):
+    if (
+        user.verification_code_expires_at
+        and user.verification_code_expires_at < datetime.now(timezone.utc)
+    ):
         raise HTTPException(status_code=400, detail="Verification code expired")
 
     user.email_verified = True

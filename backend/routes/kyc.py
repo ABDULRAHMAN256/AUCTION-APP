@@ -26,13 +26,9 @@ def list_kyc(
     session: Session = Depends(get_session),
 ):
     if user["role"] != "admin":
-        raise HTTPException(
-            status_code=403,
-            detail="Only admins can view KYC submissions",
-        )
+        raise HTTPException(status_code=403, detail="Only admins can view KYC submissions")
 
     docs = session.exec(select(KYCDocument)).all()
-
     return [
         {
             "kyc_id": d.kyc_id,
@@ -57,6 +53,9 @@ def submit_kyc(
 ):
     if user["role"] == "admin":
         raise HTTPException(status_code=403, detail="Admins do not submit KYC")
+
+    if user["role"] not in ("bidder", "seller"):
+        raise HTTPException(status_code=403, detail="Only bidders and sellers can submit KYC")
 
     doc = KYCDocument(
         user_id=user["id"],
