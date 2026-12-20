@@ -53,7 +53,22 @@ def list_assets(
     if status and status in ("draft", "scheduled", "active", "closed", "sold"):
         statement = statement.where(Asset.status == status)
     assets = session.exec(statement).all()
-    return [a.model_dump() for a in assets]
+    if not assets:
+        return []
+
+    images = session.exec(
+        select(AssetImage)
+        .where(AssetImage.asset_id.in_([asset.asset_id for asset in assets]))
+        .order_by(AssetImage.is_primary.desc(), AssetImage.image_id)
+    ).all()
+    image_urls = {}
+    for image in images:
+        image_urls.setdefault(image.asset_id, image.file_path)
+
+    return [
+        {**asset.model_dump(), "image_url": image_urls.get(asset.asset_id)}
+        for asset in assets
+    ]
 
 
 @router.get("/{asset_id}")
