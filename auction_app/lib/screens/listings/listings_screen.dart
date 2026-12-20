@@ -28,6 +28,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
   String _searchQuery = '';
 
   int _requestNumber = 0;
+  Timer? _statusChangeTimer;
 
   final List<String> _statuses = ['all', 'live', 'upcoming', 'ended', 'sold'];
 
@@ -65,6 +66,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
         _auctions = result;
         _isLoading = false;
       });
+      _scheduleStatusRefresh();
     } catch (e) {
       if (!mounted || request != _requestNumber) {
         return;
@@ -75,6 +77,33 @@ class _ListingsScreenState extends State<ListingsScreen> {
         _isLoading = false;
       });
     }
+  }
+
+  void _scheduleStatusRefresh() {
+    _statusChangeTimer?.cancel();
+
+    final now = DateTime.now();
+    final transitions = <DateTime>[];
+    for (final auction in _auctions) {
+      if (auction.startTime.isAfter(now)) {
+        transitions.add(auction.startTime);
+      }
+      if (auction.endTime.isAfter(now)) {
+        transitions.add(auction.endTime);
+      }
+    }
+
+    if (transitions.isEmpty) return;
+    transitions.sort();
+
+    _statusChangeTimer = Timer(
+      transitions.first.difference(now) + const Duration(milliseconds: 50),
+      () {
+        if (!mounted) return;
+        setState(() {});
+        _scheduleStatusRefresh();
+      },
+    );
   }
 
   // ==================================================
@@ -119,13 +148,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
   // ==================================================
 
   String _effectiveStatus(Auction auction) {
-    final status = auction.status.toLowerCase();
-
-    if (status == 'live' && auction.endTime.isBefore(DateTime.now())) {
-      return 'ended';
-    }
-
-    return status;
+    return auction.displayStatus;
   }
 
   Color _statusColor(String status) {
@@ -660,6 +683,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
 
   @override
   void dispose() {
+    _statusChangeTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }

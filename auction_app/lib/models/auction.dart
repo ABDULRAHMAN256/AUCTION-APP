@@ -1,4 +1,3 @@
-
 class Auction {
   final int assetId;
   final int sellerId;
@@ -30,6 +29,22 @@ class Auction {
     required this.endTime,
     this.imageUrl,
   });
+
+  String get displayStatus {
+    final rawStatus = status.toLowerCase();
+    if (rawStatus == 'sold' || rawStatus == 'draft') {
+      return rawStatus;
+    }
+
+    final now = DateTime.now();
+    if (!endTime.isAfter(now)) {
+      return 'ended';
+    }
+    if (startTime.isAfter(now)) {
+      return 'upcoming';
+    }
+    return 'live';
+  }
 
   factory Auction.fromJson(Map<String, dynamic> json) {
     return Auction(

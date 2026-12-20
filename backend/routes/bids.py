@@ -4,6 +4,7 @@ from sqlmodel import Session, select
 from database import get_session, engine
 from models import Bid, User
 from auth import get_current_user
+from auction_status import get_auction_status
 from pydantic import BaseModel
 from datetime import datetime, timezone
 from sqlalchemy import text
@@ -36,7 +37,7 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
 
         try:
             row = conn.execute(
-                text("SELECT current_price, status, end_time, min_increment, seller_id FROM assets WHERE asset_id = :aid"),
+                text("SELECT current_price, status, start_time, end_time, min_increment, seller_id FROM assets WHERE asset_id = :aid"),
                 {"aid": body.asset_id}
             ).fetchone()
 
@@ -46,27 +47,32 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
 
             current_price = row[0]
             status = row[1]
-            end_time_str = row[2]
-            min_increment = row[3]
-            seller_id = row[4]
+            start_time_str = row[2]
+            end_time_str = row[3]
+            min_increment = row[4]
+            seller_id = row[5]
 
             # Anti-self-bidding
             if user["id"] == seller_id:
                 conn.execute(text("ROLLBACK"))
                 raise HTTPException(status_code=403, detail="You cannot bid on your own asset")
 
-            if status != "active":
-                conn.execute(text("ROLLBACK"))
-                raise HTTPException(status_code=409, detail=f"Asset is {status}, cannot bid")
-
             now = datetime.now(timezone.utc)
+            start_time = datetime.fromisoformat(start_time_str)
             end_time = datetime.fromisoformat(end_time_str)
-            if end_time.tzinfo is None:
-                end_time = end_time.replace(tzinfo=timezone.utc)
 
-            if now > end_time:
+            lifecycle_status = get_auction_status(
+                status, start_time, end_time, now
+            )
+            if lifecycle_status == "upcoming":
                 conn.execute(text("ROLLBACK"))
-                raise HTTPException(status_code=409, detail="Auction has ended")
+                raise HTTPException(status_code=409, detail="Auction has not started")
+            if lifecycle_status != "live":
+                conn.execute(text("ROLLBACK"))
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Auction is {lifecycle_status}, cannot bid",
+                )
 
             minimum_bid = current_price + min_increment
             if body.bid_amount < minimum_bid:
@@ -78,7 +84,7 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
                 {"aid": body.asset_id, "uid": user["id"], "amt": body.bid_amount, "now": now.isoformat()}
             )
             conn.execute(
-                text("UPDATE assets SET current_price = :amt WHERE asset_id = :aid"),
+                text("UPDATE assets SET current_price = :amt, status = 'active' WHERE asset_id = :aid"),
                 {"amt": body.bid_amount, "aid": body.asset_id}
             )
             conn.execute(text("COMMIT"))

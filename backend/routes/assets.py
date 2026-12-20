@@ -5,6 +5,7 @@ from typing import Optional
 from database import get_session
 from models import Asset, AssetImage, Category, User
 from auth import get_current_user
+from auction_status import get_auction_status
 from pydantic import BaseModel
 from datetime import datetime, timezone
 
@@ -24,10 +25,15 @@ def _serialize_assets(assets, session: Session):
     for image in images:
         image_urls.setdefault(image.asset_id, image.file_path)
 
-    return [
-        {**asset.model_dump(), "image_url": image_urls.get(asset.asset_id)}
-        for asset in assets
-    ]
+    serialized = []
+    for asset in assets:
+        asset_data = asset.model_dump()
+        asset_data["status"] = get_auction_status(
+            asset.status, asset.start_time, asset.end_time
+        )
+        asset_data["image_url"] = image_urls.get(asset.asset_id)
+        serialized.append(asset_data)
+    return serialized
 
 
 class AssetCreate(BaseModel):
@@ -69,10 +75,16 @@ def list_assets(
             statement = statement.where(Asset.category_id == cat.category_id)
     if search:
         statement = statement.where(Asset.title.contains(search) | Asset.description.contains(search))
-    if status and status in ("draft", "scheduled", "active", "closed", "sold"):
-        statement = statement.where(Asset.status == status)
     assets = session.exec(statement).all()
-    return _serialize_assets(assets, session)
+    serialized = _serialize_assets(assets, session)
+    if status in ("draft", "scheduled", "active", "live", "upcoming", "ended", "closed", "sold"):
+        normalized_status = {
+            "scheduled": "upcoming",
+            "active": "live",
+            "closed": "ended",
+        }.get(status, status)
+        serialized = [asset for asset in serialized if asset["status"] == normalized_status]
+    return serialized
 
 
 @router.get("/mine")
@@ -92,7 +104,11 @@ def get_asset(asset_id: int, user: dict = Depends(get_current_user), session: Se
     if not asset:
         raise HTTPException(status_code=404, detail="Asset not found")
     images = session.exec(select(AssetImage).where(AssetImage.asset_id == asset_id)).all()
-    return {"asset": asset.model_dump(), "images": [img.model_dump() for img in images]}
+    asset_data = asset.model_dump()
+    asset_data["status"] = get_auction_status(
+        asset.status, asset.start_time, asset.end_time
+    )
+    return {"asset": asset_data, "images": [img.model_dump() for img in images]}
 
 
 @router.post("/", status_code=201)

@@ -375,9 +375,14 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   // =========================================================
 
   Widget _buildStatusBadge(String status) {
-    final isLive = status.toLowerCase() == 'live';
-
-    final color = isLive ? Colors.green : Colors.orange;
+    final normalizedStatus = status.toLowerCase();
+    final color = switch (normalizedStatus) {
+      'live' => Colors.green,
+      'upcoming' => Colors.orange,
+      'sold' => Colors.blue,
+      'ended' => Colors.grey,
+      _ => Colors.grey,
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -395,7 +400,7 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
           ),
           const SizedBox(width: 6),
           Text(
-            status.toUpperCase(),
+            normalizedStatus.toUpperCase(),
             style: TextStyle(
               color: color,
               fontWeight: FontWeight.bold,
@@ -517,8 +522,7 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   Widget _buildBidSection(Auction auction) {
     final minimumBid = auction.currentPrice + auction.minIncrement;
 
-    final status = auction.status.toLowerCase();
-    final isLive = status == 'live' || status == 'active';
+    final isLive = auction.displayStatus == 'live';
 
     final canBid = isLive && !_auctionEnded && !_isOwner;
 
@@ -631,7 +635,7 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
           const SizedBox(height: 10),
 
           // Status
-          _buildStatusBadge(auction.status),
+          _buildStatusBadge(auction.displayStatus),
 
           const SizedBox(height: 20),
 
