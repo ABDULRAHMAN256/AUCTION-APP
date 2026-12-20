@@ -29,16 +29,6 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=400, detail="bid_amount must be positive")
 
     with engine.connect() as conn:
-        # Email verification gate
-        email_row = conn.execute(
-            text("SELECT email_verified, kyc_status FROM users WHERE user_id = :uid"),
-            {"uid": user["id"]}
-        ).fetchone()
-        if not email_row or not email_row[0]:
-            raise HTTPException(status_code=403, detail="Please verify your email before bidding")
-        if email_row[1] != "approved":
-            raise HTTPException(status_code=403, detail="KYC must be approved before bidding")
-
         try:
             conn.execute(text("BEGIN IMMEDIATE"))
         except Exception:
