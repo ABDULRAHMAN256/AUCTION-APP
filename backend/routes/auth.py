@@ -15,7 +15,7 @@ from auth import (
 
 router = APIRouter()
 
-ALLOWED_ROLES = ("user", "bidder", "seller", "both")
+ALLOWED_ROLES = ("user", "bidder", "seller")
 
 
 class ProfileUpdate(BaseModel):
