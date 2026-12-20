@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/auth_service.dart';
 import 'home_screen.dart';
-import '../../../create/create_screen.dart';
-import '../../../my_bids/my_bids_screen.dart';
-import '../../../listings/listings_screen.dart';
-import '../../../profile/settings_screen.dart';
-import '../../../admin/admin_dashboard_screen.dart';
+import '../../create/create_screen.dart';
+import '../../my_bids/my_bids_screen.dart';
+import '../../listings/listings_screen.dart';
+import '../../profile/settings_screen.dart';
+import '../../admin/admin_dashboard_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
