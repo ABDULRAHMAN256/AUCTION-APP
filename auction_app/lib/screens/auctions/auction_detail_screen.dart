@@ -13,13 +13,19 @@ import '../../services/bid_service.dart';
 class AuctionDetailScreen extends StatefulWidget {
   final Auction auction;
 
-  const AuctionDetailScreen({super.key, required this.auction});
+  const AuctionDetailScreen({
+    super.key,
+    required this.auction,
+  });
 
   @override
-  State<AuctionDetailScreen> createState() => _AuctionDetailScreenState();
+  State<AuctionDetailScreen> createState() =>
+      _AuctionDetailScreenState();
 }
 
-class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
+class _AuctionDetailScreenState
+    extends State<AuctionDetailScreen> {
+
   late Future<AuctionDetails> _detailsFuture;
 
   AuctionDetails? _cachedDetails;
@@ -28,8 +34,10 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   final AuthService _authService = AuthService();
   final BidService _bidService = BidService();
   bool _isOwner = false;
+  String? _role;
 
-  final TextEditingController _bidController = TextEditingController();
+  final TextEditingController _bidController =
+      TextEditingController();
 
   Timer? _countdownTimer;
   Timer? _autoRefreshTimer;
@@ -41,7 +49,8 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   bool _isPlacingBid = false;
   bool _isAutoRefreshing = false;
 
-  bool get _auctionEnded => _remainingTime <= Duration.zero;
+  bool get _auctionEnded =>
+      _remainingTime <= Duration.zero;
 
   @override
   void initState() {
@@ -52,6 +61,7 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
     _detailsFuture = _loadDetails();
 
     _checkOwnership();
+    _loadRole();
 
     _startCountdown();
     _startAutoRefresh();
@@ -62,9 +72,8 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   // =========================================================
 
   Future<AuctionDetails> _loadDetails() async {
-    final details = await _auctionService.getAuctionDetails(
-      widget.auction.assetId,
-    );
+    final details = await _auctionService
+        .getAuctionDetails(widget.auction.assetId);
 
     _cachedDetails = details;
     _auctionEndTime = details.auction.endTime;
@@ -73,7 +82,7 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   }
 
   // =========================================================
-  // LOAD BID HISTORY
+  // OWNERSHIP + ROLE
   // =========================================================
 
   Future<void> _checkOwnership() async {
@@ -82,7 +91,18 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
     if (!mounted) return;
 
     setState(() {
-      _isOwner = userId != null && userId == widget.auction.sellerId;
+      _isOwner = userId != null &&
+          userId == widget.auction.sellerId;
+    });
+  }
+
+  Future<void> _loadRole() async {
+    final role = await _authService.getCurrentUserRole();
+
+    if (!mounted) return;
+
+    setState(() {
+      _role = role;
     });
   }
 
@@ -91,7 +111,8 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   // =========================================================
 
   void _updateRemainingTime() {
-    final difference = _auctionEndTime.difference(DateTime.now());
+    final difference =
+        _auctionEndTime.difference(DateTime.now());
 
     if (difference.isNegative) {
       _remainingTime = Duration.zero;
@@ -103,20 +124,23 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   void _startCountdown() {
     _updateRemainingTime();
 
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
+    _countdownTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
 
-      setState(() {
-        _updateRemainingTime();
-      });
+        setState(() {
+          _updateRemainingTime();
+        });
 
-      if (_auctionEnded) {
-        timer.cancel();
-      }
-    });
+        if (_auctionEnded) {
+          timer.cancel();
+        }
+      },
+    );
   }
 
   // =========================================================
@@ -124,14 +148,17 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   // =========================================================
 
   void _startAutoRefresh() {
-    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 10),
+      (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
 
-      _refreshAuctionData();
-    });
+        _refreshAuctionData();
+      },
+    );
   }
 
   Future<void> _refreshAuctionData() async {
@@ -189,22 +216,35 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
       return;
     }
 
+    if (_role == 'admin') {
+      _showMessage('Administrators cannot bid.');
+      return;
+    }
+
+    if (_role == 'seller') {
+      _showMessage('Sellers cannot bid.');
+      return;
+    }
+
     if (_auctionEnded) {
       _showMessage('This auction has ended.');
       return;
     }
 
-    final enteredAmount = double.tryParse(_bidController.text.trim());
+    final enteredAmount =
+        double.tryParse(_bidController.text.trim());
 
     if (enteredAmount == null || enteredAmount <= 0) {
       _showMessage('Enter a valid bid amount.');
       return;
     }
 
-    final currentAuction = _cachedDetails?.auction ?? widget.auction;
+    final currentAuction =
+        _cachedDetails?.auction ?? widget.auction;
 
     final minimumBid =
-        currentAuction.currentPrice + currentAuction.minIncrement;
+        currentAuction.currentPrice +
+        currentAuction.minIncrement;
 
     if (enteredAmount < minimumBid) {
       _showMessage(
@@ -254,7 +294,10 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
   }
 
@@ -275,11 +318,17 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
         decoration: BoxDecoration(
           color: Colors.red.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
+          border: Border.all(
+            color: Colors.red.withValues(alpha: 0.2),
+          ),
         ),
         child: const Column(
           children: [
-            Icon(Icons.timer_off_outlined, color: Colors.red, size: 30),
+            Icon(
+              Icons.timer_off_outlined,
+              color: Colors.red,
+              size: 30,
+            ),
             SizedBox(height: 8),
             Text(
               'Auction Ended',
@@ -300,7 +349,9 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
       decoration: BoxDecoration(
         color: AppTheme.navy.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.navy.withValues(alpha: 0.15)),
+        border: Border.all(
+          color: AppTheme.navy.withValues(alpha: 0.15),
+        ),
       ),
       child: Column(
         children: [
@@ -337,7 +388,10 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
+            padding: const EdgeInsets.symmetric(
+              vertical: 12,
+              horizontal: 5,
+            ),
             decoration: BoxDecoration(
               color: AppTheme.navy,
               borderRadius: BorderRadius.circular(10),
@@ -354,7 +408,13 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: Colors.grey,
+            ),
+          ),
         ],
       ),
     );
@@ -365,7 +425,10 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
       padding: EdgeInsets.symmetric(horizontal: 4),
       child: Text(
         ':',
-        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -375,17 +438,17 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   // =========================================================
 
   Widget _buildStatusBadge(String status) {
-    final normalizedStatus = status.toLowerCase();
-    final color = switch (normalizedStatus) {
-      'live' => Colors.green,
-      'upcoming' => Colors.orange,
-      'sold' => Colors.blue,
-      'ended' => Colors.grey,
-      _ => Colors.grey,
-    };
+    final isLive = status.toLowerCase() == 'live';
+
+    final color = isLive
+        ? Colors.green
+        : Colors.orange;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 6,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
@@ -396,11 +459,14 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
           Container(
             width: 7,
             height: 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 6),
           Text(
-            normalizedStatus.toUpperCase(),
+            status.toUpperCase(),
             style: TextStyle(
               color: color,
               fontWeight: FontWeight.bold,
@@ -437,7 +503,9 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
         return Container(
           height: 260,
           color: Colors.grey.shade200,
-          child: const Center(child: CircularProgressIndicator()),
+          child: const Center(
+            child: CircularProgressIndicator(),
+          ),
         );
       },
     );
@@ -449,7 +517,11 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
       width: double.infinity,
       color: Colors.grey.shade200,
       child: const Center(
-        child: Icon(Icons.image_outlined, size: 70, color: Colors.grey),
+        child: Icon(
+          Icons.image_outlined,
+          size: 70,
+          color: Colors.grey,
+        ),
       ),
     );
   }
@@ -477,7 +549,9 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
         child: PageView.builder(
           itemCount: images.length,
           itemBuilder: (context, index) {
-            return _buildImage(images[index].filePath);
+            return _buildImage(
+              images[index].filePath,
+            );
           },
         ),
       ),
@@ -494,20 +568,29 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
     bool highlighted = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        vertical: 10,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+            style: TextStyle(
+              color: Colors.grey.shade600,
+              fontSize: 14,
+            ),
           ),
           Text(
             value,
             style: TextStyle(
               fontSize: highlighted ? 20 : 15,
-              fontWeight: highlighted ? FontWeight.bold : FontWeight.w600,
-              color: highlighted ? AppTheme.navy : null,
+              fontWeight: highlighted
+                  ? FontWeight.bold
+                  : FontWeight.w600,
+              color: highlighted
+                  ? AppTheme.navy
+                  : null,
             ),
           ),
         ],
@@ -520,18 +603,28 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   // =========================================================
 
   Widget _buildBidSection(Auction auction) {
-    final minimumBid = auction.currentPrice + auction.minIncrement;
+    final minimumBid =
+        auction.currentPrice + auction.minIncrement;
 
-    final isLive = auction.displayStatus == 'live';
+    final isLive =
+        auction.status.toLowerCase() == 'live';
 
-    final canBid = isLive && !_auctionEnded && !_isOwner;
+    final roleAllowsBid =
+        _role == 'bidder' || _role == 'both';
+
+    final canBid = isLive &&
+        !_auctionEnded &&
+        !_isOwner &&
+        roleAllowsBid;
 
     return Card(
       elevation: 0,
       color: Colors.grey.shade50,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: BorderSide(
+          color: Colors.grey.shade200,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -540,7 +633,10 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
           children: [
             const Text(
               'Place Your Bid',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
             ),
 
             const SizedBox(height: 8),
@@ -548,7 +644,9 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
             Text(
               'Minimum acceptable bid: '
               '${formatPrice(minimumBid)}',
-              style: TextStyle(color: Colors.grey.shade600),
+              style: TextStyle(
+                color: Colors.grey.shade600,
+              ),
             ),
 
             const SizedBox(height: 16),
@@ -556,7 +654,8 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
             TextField(
               controller: _bidController,
               enabled: canBid && !_isPlacingBid,
-              keyboardType: const TextInputType.numberWithOptions(
+              keyboardType:
+                  const TextInputType.numberWithOptions(
                 decimal: true,
               ),
               decoration: InputDecoration(
@@ -574,7 +673,9 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: canBid && !_isPlacingBid ? _placeBid : null,
+                onPressed: canBid && !_isPlacingBid
+                    ? _placeBid
+                    : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.navy,
                   foregroundColor: Colors.white,
@@ -594,9 +695,13 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
                     : Text(
                         _isOwner
                             ? 'Your Listing'
-                            : canBid
-                            ? 'Place Bid'
-                            : 'Bidding Unavailable',
+                            : _role == 'admin'
+                                ? 'Admins Cannot Bid'
+                                : _role == 'seller'
+                                    ? 'Sellers Cannot Bid'
+                                    : canBid
+                                        ? 'Place Bid'
+                                        : 'Bidding Unavailable',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -609,17 +714,21 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
       ),
     );
   }
+
   // =========================================================
   // MAIN AUCTION CONTENT
   // =========================================================
 
-  Widget _buildAuctionContent(AuctionDetails details) {
+  Widget _buildAuctionContent(
+    AuctionDetails details,
+  ) {
     final auction = details.auction;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
         children: [
           // Auction images
           _buildAuctionImages(details),
@@ -629,13 +738,16 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
           // Title
           Text(
             auction.title,
-            style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+            ),
           ),
 
           const SizedBox(height: 10),
 
           // Status
-          _buildStatusBadge(auction.displayStatus),
+          _buildStatusBadge(auction.status),
 
           const SizedBox(height: 20),
 
@@ -649,7 +761,9 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: Colors.grey.shade200),
+              side: BorderSide(
+                color: Colors.grey.shade200,
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -657,22 +771,32 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
                 children: [
                   _buildPriceRow(
                     'Starting Price',
-                    formatPrice(auction.startingPrice),
+                    formatPrice(
+                      auction.startingPrice,
+                    ),
                   ),
 
-                  Divider(color: Colors.grey.shade200),
+                  Divider(
+                    color: Colors.grey.shade200,
+                  ),
 
                   _buildPriceRow(
                     'Current Price',
-                    formatPrice(auction.currentPrice),
+                    formatPrice(
+                      auction.currentPrice,
+                    ),
                     highlighted: true,
                   ),
 
-                  Divider(color: Colors.grey.shade200),
+                  Divider(
+                    color: Colors.grey.shade200,
+                  ),
 
                   _buildPriceRow(
                     'Minimum Increment',
-                    formatPrice(auction.minIncrement),
+                    formatPrice(
+                      auction.minIncrement,
+                    ),
                   ),
                 ],
               ),
@@ -684,7 +808,10 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
           // Description
           const Text(
             'Description',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
           ),
 
           const SizedBox(height: 10),
@@ -723,12 +850,16 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
         actions: [
           if (_isAutoRefreshing)
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: 16,
+              ),
               child: Center(
                 child: SizedBox(
                   height: 22,
                   width: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                  ),
                 ),
               ),
             )
@@ -745,18 +876,23 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
         future: _detailsFuture,
         builder: (context, snapshot) {
           // Show spinner only when no previous data exists.
-          if (snapshot.connectionState == ConnectionState.waiting &&
+          if (snapshot.connectionState ==
+                  ConnectionState.waiting &&
               !snapshot.hasData &&
               _cachedDetails == null) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
 
-          if (snapshot.hasError && _cachedDetails == null) {
+          if (snapshot.hasError &&
+              _cachedDetails == null) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment:
+                      MainAxisAlignment.center,
                   children: [
                     const Icon(
                       Icons.error_outline,
@@ -779,10 +915,15 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
             );
           }
 
-          final details = snapshot.data ?? _cachedDetails;
+          final details = snapshot.data ??
+              _cachedDetails;
 
           if (details == null) {
-            return const Center(child: Text('Auction details unavailable.'));
+            return const Center(
+              child: Text(
+                'Auction details unavailable.',
+              ),
+            );
           }
 
           return _buildAuctionContent(details);
