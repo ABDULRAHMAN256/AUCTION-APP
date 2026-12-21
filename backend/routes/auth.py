@@ -16,7 +16,7 @@ from auth import (
 router = APIRouter()
 
 # Only bidder and seller can self-register (admin is seeded only)
-ALLOWED_ROLES = ("bidder", "seller")
+ALLOWED_ROLES = ("bidder", "seller", "both")
 
 
 class ProfileUpdate(BaseModel):
@@ -33,7 +33,7 @@ class PasswordUpdate(BaseModel):
 
 @router.post("/register", status_code=201)
 def register(body: RegisterRequest, session: Session = Depends(get_session)):
-    # Role whitelist — admin cannot self-register, "both" is no longer allowed
+    # Role whitelist Ã¢â‚¬â€ admin cannot self-register, "both" is no longer allowed
     if body.role and body.role not in ALLOWED_ROLES:
         raise HTTPException(
             status_code=400,
@@ -52,7 +52,7 @@ def register(body: RegisterRequest, session: Session = Depends(get_session)):
         password_hash=hash_password(body.password),
         full_name=body.full_name,
         phone=body.phone,
-        role=body.role or "bidder",   # default is now bidder
+        role=body.role or "both",   # default is now bidder
         kyc_status="pending",
         email_verified=False,
         created_at=datetime.now(timezone.utc),

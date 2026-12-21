@@ -13,7 +13,7 @@ def my_transactions(
     user: dict = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    if user["role"] != "bidder":
+    if user["role"] not in ("bidder", "both"):
         raise HTTPException(status_code=403, detail="Only bidders have purchases")
 
     txns = session.exec(

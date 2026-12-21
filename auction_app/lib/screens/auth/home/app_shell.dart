@@ -3,17 +3,24 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/auth_service.dart';
 import 'home_screen.dart';
-import '../../create/create_screen.dart';
-import '../../my_bids/my_bids_screen.dart';
-import '../../listings/listings_screen.dart';
-import '../../profile/settings_screen.dart';
-import '../../admin/admin_dashboard_screen.dart';
+import '../../../create/create_screen.dart';
+import '../../../my_bids/my_bids_screen.dart';
+import '../../../listings/listings_screen.dart';
+import '../../../profile/settings_screen.dart';
+import '../../../admin/admin_dashboard_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
   @override
   State<AppShell> createState() => _AppShellState();
+}
+
+class _TabItem {
+  final Widget screen;
+  final NavigationDestination destination;
+
+  const _TabItem({required this.screen, required this.destination});
 }
 
 class _AppShellState extends State<AppShell> {
@@ -29,29 +36,80 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> _loadRole() async {
     final role = await AuthService().getCurrentUserRole();
-
     if (!mounted) return;
-
     setState(() {
       _role = role;
       _roleLoaded = true;
     });
   }
 
-  List<Widget> get _screens {
-    final list = <Widget>[
-      const HomeScreen(),
-      const CreateScreen(),
-      const ListingsScreen(),
-      const MyBidsScreen(),
-      const ProfileScreen(),
-    ];
+  //  bidder → Home, My Bids, Settings
+  //  seller → Home, Create, Listings, Settings
+  //  both   → Home, Create, Listings, My Bids, Settings   ← basic user
+  //  admin  → Home, Admin, Settings
+  List<_TabItem> get _tabs {
+    final role = _role ?? 'both';
+    final tabs = <_TabItem>[];
 
-    if (_role == 'admin') {
-      list.add(const AdminDashboardScreen());
+    tabs.add(const _TabItem(
+      screen: HomeScreen(),
+      destination: NavigationDestination(
+        icon: Icon(Icons.home_outlined),
+        selectedIcon: Icon(Icons.home),
+        label: 'Home',
+      ),
+    ));
+
+    if (role == 'seller' || role == 'both') {
+      tabs.add(const _TabItem(
+        screen: CreateScreen(),
+        destination: NavigationDestination(
+          icon: Icon(Icons.add_circle_outline),
+          selectedIcon: Icon(Icons.add_circle),
+          label: 'Create',
+        ),
+      ));
+      tabs.add(const _TabItem(
+        screen: ListingsScreen(),
+        destination: NavigationDestination(
+          icon: Icon(Icons.list_alt_outlined),
+          selectedIcon: Icon(Icons.list_alt),
+          label: 'Listings',
+        ),
+      ));
     }
 
-    return list;
+    if (role == 'bidder' || role == 'both') {
+      tabs.add(const _TabItem(
+        screen: MyBidsScreen(),
+        destination: NavigationDestination(
+          icon: Icon(Icons.gavel_outlined),
+          label: 'My Bids',
+        ),
+      ));
+    }
+
+    if (role == 'admin') {
+      tabs.add(const _TabItem(
+        screen: AdminDashboardScreen(),
+        destination: NavigationDestination(
+          icon: Icon(Icons.admin_panel_settings_outlined),
+          selectedIcon: Icon(Icons.admin_panel_settings),
+          label: 'Admin',
+        ),
+      ));
+    }
+
+    tabs.add(const _TabItem(
+      screen: ProfileScreen(),
+      destination: NavigationDestination(
+        icon: Icon(Icons.settings_outlined),
+        selectedIcon: Icon(Icons.settings),
+        label: 'Settings',
+      ),
+    ));
+
+    return tabs;
   }
 
   @override
@@ -60,49 +118,17 @@ class _AppShellState extends State<AppShell> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    final tabs = _tabs;
+    final index = selectedIndex.clamp(0, tabs.length - 1).toInt();
+
     return Scaffold(
-      body: IndexedStack(index: selectedIndex, children: _screens),
+      body: IndexedStack(index: index, children: tabs.map((t) => t.screen).toList()),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
+        selectedIndex: index,
+        onDestinationSelected: (i) => setState(() => selectedIndex = i),
         backgroundColor: Theme.of(context).colorScheme.surface,
         indicatorColor: AppTheme.gold.withValues(alpha: 0.2),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            selectedIcon: Icon(Icons.add_circle),
-            label: 'Create',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.list_alt_outlined),
-            selectedIcon: Icon(Icons.list_alt),
-            label: 'Listings',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.gavel_outlined),
-            label: 'My Bids',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-          if (_role == 'admin')
-            const NavigationDestination(
-              icon: Icon(Icons.admin_panel_settings_outlined),
-              selectedIcon: Icon(Icons.admin_panel_settings),
-              label: 'Admin',
-            ),
-        ],
+        destinations: tabs.map((t) => t.destination).toList(),
       ),
     );
   }
@@ -124,15 +150,9 @@ class PlaceholderScreen extends StatelessWidget {
           children: [
             Icon(icon, size: 55, color: AppTheme.gold),
             const SizedBox(height: 16),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
+            Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            const Text(
-              'This section is coming soon.',
-              style: TextStyle(color: AppTheme.textGrey),
-            ),
+            const Text('This section is coming soon.', style: TextStyle(color: AppTheme.textGrey)),
           ],
         ),
       ),

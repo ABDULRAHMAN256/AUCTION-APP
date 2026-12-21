@@ -1,4 +1,4 @@
-﻿# routes/assets.py
+# routes/assets.py
 from fastapi import APIRouter, HTTPException, Depends
 from sqlmodel import Session, select
 from database import get_session
@@ -50,7 +50,7 @@ def my_assets(
     user: dict = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    if user["role"] not in ("seller", "admin"):
+    if user["role"] not in ("seller", "both", "admin"):
         raise HTTPException(status_code=403, detail="Only sellers can view their listings")
 
     assets = session.exec(
@@ -85,7 +85,7 @@ def create_asset(
         )
 
     # Only sellers can create assets
-    if user["role"] not in ("seller", "admin"):
+    if user["role"] not in ("seller", "both", "admin"):
         raise HTTPException(status_code=403, detail="Only sellers can create assets")
 
     asset = Asset(
@@ -114,7 +114,7 @@ def update_asset(
     user: dict = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    if user["role"] not in ("seller", "admin"):
+    if user["role"] not in ("seller", "both", "admin"):
         raise HTTPException(status_code=403, detail="Only sellers can update assets")
 
     asset = session.get(Asset, asset_id)
@@ -143,7 +143,7 @@ def delete_asset(
     user: dict = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    if user["role"] not in ("seller", "admin"):
+    if user["role"] not in ("seller", "both", "admin"):
         raise HTTPException(status_code=403, detail="Only sellers can delete assets")
 
     asset = session.get(Asset, asset_id)

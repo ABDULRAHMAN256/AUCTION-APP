@@ -39,6 +39,7 @@ class AuthService {
     required String password,
     required String fullName,
     required String phone,
+    String role = 'bidder',
   }) async {
     final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.register}');
 
@@ -51,6 +52,7 @@ class AuthService {
         'password': password,
         'full_name': fullName,
         'phone': phone,
+        'role': role,
       }),
     );
 
@@ -58,20 +60,11 @@ class AuthService {
 
     if (response.statusCode == 201) {
       final token = data['token'] as String;
-
       await _saveToken(token);
-
       return token;
     }
 
     throw Exception(data['detail'] ?? 'Registration failed');
-  }
-
-  // SAVE JWT TOKEN
-  Future<void> _saveToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setString('auth_token', token);
   }
 
   // RETRIEVE CURRENT USER ID

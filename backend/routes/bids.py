@@ -1,4 +1,4 @@
-# routes/bids.py — atomic bid placement
+# routes/bids.py â€” atomic bid placement
 from fastapi import APIRouter, HTTPException, Depends
 from sqlmodel import Session, select
 from sqlalchemy import text
@@ -26,7 +26,7 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
         )
 
     # Only bidders can place bids (sellers cannot)
-    if user["role"] != "bidder":
+    if user["role"] not in ("bidder", "both"):
         raise HTTPException(
             status_code=403,
             detail="Only bidders can place bids",
@@ -132,7 +132,7 @@ def my_bids(
     user: dict = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    if user["role"] != "bidder":
+    if user["role"] not in ("bidder", "both"):
         raise HTTPException(status_code=403, detail="Only bidders have bid history")
 
     bids = session.exec(

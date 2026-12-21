@@ -1,4 +1,4 @@
-# routes/kyc.py — KYC submission + admin review
+# routes/kyc.py â€” KYC submission + admin review
 from fastapi import APIRouter, HTTPException, Depends
 from sqlmodel import Session, select
 from database import get_session
@@ -54,7 +54,7 @@ def submit_kyc(
     if user["role"] == "admin":
         raise HTTPException(status_code=403, detail="Admins do not submit KYC")
 
-    if user["role"] not in ("bidder", "seller"):
+    if user["role"] not in ("bidder", "seller", "both"):
         raise HTTPException(status_code=403, detail="Only bidders and sellers can submit KYC")
 
     doc = KYCDocument(

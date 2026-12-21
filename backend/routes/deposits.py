@@ -24,7 +24,7 @@ def create_deposit(
     if user["role"] == "admin":
         raise HTTPException(status_code=403, detail="Administrators cannot place deposits")
 
-    if user["role"] != "bidder":
+    if user["role"] not in ("bidder", "both"):
         raise HTTPException(status_code=403, detail="Only bidders can place deposits")
 
     if body.amount <= 0:
@@ -48,7 +48,7 @@ def my_deposits(
     user: dict = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    if user["role"] != "bidder":
+    if user["role"] not in ("bidder", "both"):
         raise HTTPException(status_code=403, detail="Only bidders have deposits")
 
     deposits = session.exec(
