@@ -7,6 +7,7 @@ import '../core/constants/api_config.dart';
 
 class AuthService {
   // LOGIN
+
   Future<String> login({
     required String username,
     required String password,
@@ -121,7 +122,10 @@ class AuthService {
 
   Future<void> _saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
+<<<<<<< HEAD
 
+=======
+>>>>>>> 6f773a696099771f4e152a19c95c69bab720bf68
     await prefs.setString('auth_token', token);
   }
 

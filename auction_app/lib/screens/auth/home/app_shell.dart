@@ -45,8 +45,8 @@ class _AppShellState extends State<AppShell> {
   }
 
   //  bidder → Home, My Bids, Settings
-  //  seller → Home, Create, Listings, Settings
-  //  both   → Home, Create, Listings, My Bids, Settings   ← basic user
+  //  seller → Home, Create, Listings, Bids, Settings
+  //  both   → Home, Create, Listings, My Bids, Bids, Settings
   //  admin  → Home, Admin, Settings
   List<_TabItem> get _tabs {
     final role = _role ?? 'both';
@@ -97,6 +97,7 @@ class _AppShellState extends State<AppShell> {
         ),
       );
     }
+
     if (role == 'seller' || role == 'both') {
       tabs.add(
         const _TabItem(

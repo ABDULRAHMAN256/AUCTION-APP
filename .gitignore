@@ -12,3 +12,6 @@ __pycache__/
 venv/
 __pycache__/
 *.db
+
+# nested clone
+AUCTION-APP/
