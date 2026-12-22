@@ -122,10 +122,6 @@ class AuthService {
 
   Future<void> _saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
-<<<<<<< HEAD
-
-=======
->>>>>>> 6f773a696099771f4e152a19c95c69bab720bf68
     await prefs.setString('auth_token', token);
   }
 
