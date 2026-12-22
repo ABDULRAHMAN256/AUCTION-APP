@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/auth_service.dart';
 import 'home_screen.dart';
-import '../../../create/create_screen.dart';
-import '../../../my_bids/my_bids_screen.dart';
-import '../../../listings/listings_screen.dart';
-import '../../../profile/settings_screen.dart';
-import '../../../admin/admin_dashboard_screen.dart';
-import '../../../seller_bids/seller_bids_screen.dart';
+import '../../create/create_screen.dart';
+import '../../my_bids/my_bids_screen.dart';
+import '../../listings/listings_screen.dart';
+import '../../profile/settings_screen.dart';
+import '../../admin/admin_dashboard_screen.dart';
+import '../../seller_bids/seller_bids_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -52,72 +52,86 @@ class _AppShellState extends State<AppShell> {
     final role = _role ?? 'both';
     final tabs = <_TabItem>[];
 
-    tabs.add(const _TabItem(
-      screen: HomeScreen(),
-      destination: NavigationDestination(
-        icon: Icon(Icons.home_outlined),
-        selectedIcon: Icon(Icons.home),
-        label: 'Home',
+    tabs.add(
+      const _TabItem(
+        screen: HomeScreen(),
+        destination: NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'Home',
+        ),
       ),
-    ));
+    );
 
     if (role == 'seller' || role == 'both') {
-      tabs.add(const _TabItem(
-        screen: CreateScreen(),
-        destination: NavigationDestination(
-          icon: Icon(Icons.add_circle_outline),
-          selectedIcon: Icon(Icons.add_circle),
-          label: 'Create',
+      tabs.add(
+        const _TabItem(
+          screen: CreateScreen(),
+          destination: NavigationDestination(
+            icon: Icon(Icons.add_circle_outline),
+            selectedIcon: Icon(Icons.add_circle),
+            label: 'Create',
+          ),
         ),
-      ));
-      tabs.add(const _TabItem(
-        screen: ListingsScreen(),
-        destination: NavigationDestination(
-          icon: Icon(Icons.list_alt_outlined),
-          selectedIcon: Icon(Icons.list_alt),
-          label: 'Listings',
+      );
+      tabs.add(
+        const _TabItem(
+          screen: ListingsScreen(),
+          destination: NavigationDestination(
+            icon: Icon(Icons.list_alt_outlined),
+            selectedIcon: Icon(Icons.list_alt),
+            label: 'Listings',
+          ),
         ),
-      ));
+      );
     }
 
     if (role == 'bidder' || role == 'both') {
-      tabs.add(const _TabItem(
-        screen: MyBidsScreen(),
-        destination: NavigationDestination(
-          icon: Icon(Icons.gavel_outlined),
-          label: 'My Bids',
+      tabs.add(
+        const _TabItem(
+          screen: MyBidsScreen(),
+          destination: NavigationDestination(
+            icon: Icon(Icons.gavel_outlined),
+            label: 'My Bids',
+          ),
         ),
-      ));
+      );
     }
     if (role == 'seller' || role == 'both') {
-      tabs.add(const _TabItem(
-        screen: SellerBidsScreen(),
-        destination: NavigationDestination(
-          icon: Icon(Icons.request_quote_outlined),
-          label: 'Bids',
+      tabs.add(
+        const _TabItem(
+          screen: SellerBidsScreen(),
+          destination: NavigationDestination(
+            icon: Icon(Icons.request_quote_outlined),
+            label: 'Bids',
+          ),
         ),
-      ));
+      );
     }
 
     if (role == 'admin') {
-      tabs.add(const _TabItem(
-        screen: AdminDashboardScreen(),
-        destination: NavigationDestination(
-          icon: Icon(Icons.admin_panel_settings_outlined),
-          selectedIcon: Icon(Icons.admin_panel_settings),
-          label: 'Admin',
+      tabs.add(
+        const _TabItem(
+          screen: AdminDashboardScreen(),
+          destination: NavigationDestination(
+            icon: Icon(Icons.admin_panel_settings_outlined),
+            selectedIcon: Icon(Icons.admin_panel_settings),
+            label: 'Admin',
+          ),
         ),
-      ));
+      );
     }
 
-    tabs.add(const _TabItem(
-      screen: ProfileScreen(),
-      destination: NavigationDestination(
-        icon: Icon(Icons.settings_outlined),
-        selectedIcon: Icon(Icons.settings),
-        label: 'Settings',
+    tabs.add(
+      const _TabItem(
+        screen: ProfileScreen(),
+        destination: NavigationDestination(
+          icon: Icon(Icons.settings_outlined),
+          selectedIcon: Icon(Icons.settings),
+          label: 'Settings',
+        ),
       ),
-    ));
+    );
 
     return tabs;
   }
@@ -132,7 +146,10 @@ class _AppShellState extends State<AppShell> {
     final index = selectedIndex.clamp(0, tabs.length - 1).toInt();
 
     return Scaffold(
-      body: IndexedStack(index: index, children: tabs.map((t) => t.screen).toList()),
+      body: IndexedStack(
+        index: index,
+        children: tabs.map((t) => t.screen).toList(),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         onDestinationSelected: (i) => setState(() => selectedIndex = i),
@@ -160,9 +177,15 @@ class PlaceholderScreen extends StatelessWidget {
           children: [
             Icon(icon, size: 55, color: AppTheme.gold),
             const SizedBox(height: 16),
-            Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
-            const Text('This section is coming soon.', style: TextStyle(color: AppTheme.textGrey)),
+            const Text(
+              'This section is coming soon.',
+              style: TextStyle(color: AppTheme.textGrey),
+            ),
           ],
         ),
       ),

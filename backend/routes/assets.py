@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 from sqlmodel import Session, select
 from database import get_session
-from models import Asset, User
+from models import Asset, AssetImage, Category
 from auth import get_current_user
 from pydantic import BaseModel
 from datetime import datetime, timezone
@@ -28,6 +28,17 @@ class AssetUpdate(BaseModel):
     end_time: datetime | None = None
 
 
+def _asset_with_primary_image(asset: Asset, session: Session) -> dict:
+    images = session.exec(
+        select(AssetImage)
+        .where(AssetImage.asset_id == asset.asset_id)
+        .order_by(AssetImage.is_primary.desc(), AssetImage.image_id)
+    ).all()
+    asset_data = asset.model_dump()
+    asset_data["image_url"] = images[0].file_path if images else None
+    return asset_data
+
+
 @router.get("/")
 def list_assets(
     category: str | None = None,
@@ -38,11 +49,20 @@ def list_assets(
 ):
     q = select(Asset)
     if status:
-        q = q.where(Asset.status == status)
+        stored_status = {"live": "active", "upcoming": "scheduled"}.get(
+            status.lower(), status
+        )
+        q = q.where(Asset.status == stored_status)
     if search:
         q = q.where(Asset.title.ilike(f"%{search}%"))
+    if category:
+        if category.isdigit():
+            q = q.where(Asset.category_id == int(category))
+        else:
+            q = q.join(Category).where(Category.name.ilike(category))
+
     assets = session.exec(q).all()
-    return assets
+    return [_asset_with_primary_image(asset, session) for asset in assets]
 
 
 @router.get("/mine")
@@ -56,7 +76,7 @@ def my_assets(
     assets = session.exec(
         select(Asset).where(Asset.seller_id == user["id"])
     ).all()
-    return assets
+    return [_asset_with_primary_image(asset, session) for asset in assets]
 
 
 @router.get("/{asset_id}")
@@ -68,7 +88,15 @@ def get_asset(
     asset = session.get(Asset, asset_id)
     if not asset:
         raise HTTPException(status_code=404, detail="Asset not found")
-    return asset
+    images = session.exec(
+        select(AssetImage)
+        .where(AssetImage.asset_id == asset_id)
+        .order_by(AssetImage.is_primary.desc(), AssetImage.image_id)
+    ).all()
+    return {
+        "asset": asset.model_dump(),
+        "images": [image.model_dump() for image in images],
+    }
 
 
 @router.post("/", status_code=201)

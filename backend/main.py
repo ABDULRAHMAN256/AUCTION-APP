@@ -3,12 +3,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from database import init_db
+from seed import seed
 from routes import auth, assets, bids, kyc, deposits, transactions
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    seed()
     print("[db] initialized")
     yield
 

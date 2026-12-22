@@ -119,6 +119,12 @@ class AuthService {
     return prefs.getString('auth_token');
   }
 
+  Future<void> _saveToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('auth_token', token);
+  }
+
   // FETCH CURRENT USER PROFILE
   Future<Map<String, dynamic>> getProfile() async {
     final token = await getToken();

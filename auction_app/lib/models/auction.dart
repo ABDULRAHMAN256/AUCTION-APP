@@ -43,7 +43,13 @@ class Auction {
     if (startTime.isAfter(now)) {
       return 'upcoming';
     }
-    return 'live';
+    if (rawStatus == 'active' ||
+        rawStatus == 'live' ||
+        rawStatus == 'scheduled') {
+      return 'live';
+    }
+
+    return rawStatus;
   }
 
   factory Auction.fromJson(Map<String, dynamic> json) {
