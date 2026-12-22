@@ -31,7 +31,7 @@ class Auction {
   });
 
   String get displayStatus {
-    final rawStatus = status.toLowerCase();
+    final rawStatus = status.trim().toLowerCase();
     if (rawStatus == 'sold' || rawStatus == 'draft') {
       return rawStatus;
     }
@@ -40,17 +40,22 @@ class Auction {
     if (!endTime.isAfter(now)) {
       return 'ended';
     }
+    if (rawStatus == 'active' || rawStatus == 'live') {
+      return 'live';
+    }
     if (startTime.isAfter(now)) {
       return 'upcoming';
     }
-    if (rawStatus == 'active' ||
-        rawStatus == 'live' ||
-        rawStatus == 'scheduled') {
+    if (rawStatus == 'scheduled') {
       return 'live';
     }
 
     return rawStatus;
   }
+
+  bool get isBiddingOpen =>
+      status.trim().toLowerCase() == 'active' &&
+      endTime.isAfter(DateTime.now());
 
   factory Auction.fromJson(Map<String, dynamic> json) {
     return Auction(
