@@ -32,6 +32,9 @@ class Auction {
 
   String get displayStatus {
     final rawStatus = status.trim().toLowerCase();
+    if (rawStatus == 'closed') {
+      return 'ended';
+    }
     if (rawStatus == 'sold' || rawStatus == 'draft') {
       return rawStatus;
     }

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -11,11 +10,7 @@ class AuctionCard extends StatefulWidget {
   final Auction auction;
   final VoidCallback onTap;
 
-  const AuctionCard({
-    super.key,
-    required this.auction,
-    required this.onTap,
-  });
+  const AuctionCard({super.key, required this.auction, required this.onTap});
 
   @override
   State<AuctionCard> createState() => _AuctionCardState();
@@ -27,14 +22,7 @@ class _AuctionCardState extends State<AuctionCard> {
   Duration _remainingTime = Duration.zero;
 
   String get _status {
-    final originalStatus = widget.auction.status.toLowerCase();
-
-    if (originalStatus == 'live' &&
-        widget.auction.endTime.isBefore(DateTime.now())) {
-      return 'ended';
-    }
-
-    return originalStatus;
+    return widget.auction.displayStatus;
   }
 
   bool get _isLive => _status == 'live';
@@ -47,25 +35,19 @@ class _AuctionCardState extends State<AuctionCard> {
 
     _updateRemainingTime();
 
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-      (_) {
-        if (!mounted) return;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
 
-        setState(() {
-          _updateRemainingTime();
-        });
-      },
-    );
+      setState(() {
+        _updateRemainingTime();
+      });
+    });
   }
 
   void _updateRemainingTime() {
-    final difference =
-        widget.auction.endTime.difference(DateTime.now());
+    final difference = widget.auction.endTime.difference(DateTime.now());
 
-    _remainingTime = difference.isNegative
-        ? Duration.zero
-        : difference;
+    _remainingTime = difference.isNegative ? Duration.zero : difference;
   }
 
   String get _countdownText {
@@ -203,24 +185,15 @@ class _AuctionCardState extends State<AuctionCard> {
     return Container(
       height: 190,
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Color(0xFFE8EBF0),
-      ),
+      decoration: const BoxDecoration(color: Color(0xFFE8EBF0)),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.image_outlined,
-            size: 55,
-            color: Colors.grey.shade500,
-          ),
+          Icon(Icons.image_outlined, size: 55, color: Colors.grey.shade500),
           const SizedBox(height: 8),
           Text(
             'Image unavailable',
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
           ),
         ],
       ),
@@ -233,10 +206,7 @@ class _AuctionCardState extends State<AuctionCard> {
 
   Widget _buildStatusBadge() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
         color: _statusBackground,
         borderRadius: BorderRadius.circular(30),
@@ -244,11 +214,7 @@ class _AuctionCardState extends State<AuctionCard> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            _statusIcon,
-            size: 11,
-            color: _statusColor,
-          ),
+          Icon(_statusIcon, size: 11, color: _statusColor),
           const SizedBox(width: 6),
           Text(
             _statusLabel,
@@ -275,9 +241,7 @@ class _AuctionCardState extends State<AuctionCard> {
 
     if (_isLive) {
       icon = Icons.timer_outlined;
-      color = _remainingTime.inHours < 1
-          ? Colors.red.shade700
-          : AppTheme.gold;
+      color = _remainingTime.inHours < 1 ? Colors.red.shade700 : AppTheme.gold;
 
       text = _countdownText;
     } else if (_isUpcoming) {
@@ -286,21 +250,21 @@ class _AuctionCardState extends State<AuctionCard> {
 
       text =
           'Starts ${DateFormat('dd MMM yyyy').format(widget.auction.startTime.toLocal())}';
-    } else {
+    } else if (_status == 'ended') {
       icon = Icons.event_busy_outlined;
       color = Colors.grey.shade600;
 
+      text = 'Auction ended';
+    } else {
+      icon = Icons.event_busy_outlined;
+      color = Colors.grey.shade600;
       text = 'Auction closed';
     }
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: color,
-        ),
+        Icon(icon, size: 16, color: color),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
@@ -354,10 +318,7 @@ class _AuctionCardState extends State<AuctionCard> {
 
         Text(
           'Starting at ${formatPrice(widget.auction.startingPrice)}',
-          style: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 11,
-          ),
+          style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
         ),
       ],
     );
@@ -377,9 +338,7 @@ class _AuctionCardState extends State<AuctionCard> {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(
-          color: Color(0xFFE8EBF0),
-        ),
+        side: const BorderSide(color: Color(0xFFE8EBF0)),
       ),
 
       child: InkWell(
@@ -392,11 +351,7 @@ class _AuctionCardState extends State<AuctionCard> {
               children: [
                 _buildImage(),
 
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: _buildStatusBadge(),
-                ),
+                Positioned(top: 12, left: 12, child: _buildStatusBadge()),
 
                 if (_isLive)
                   Positioned(
@@ -408,19 +363,13 @@ class _AuctionCardState extends State<AuctionCard> {
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.navy.withValues(
-                          alpha: 0.9,
-                        ),
+                        color: AppTheme.navy.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.gavel,
-                            color: Colors.white,
-                            size: 13,
-                          ),
+                          Icon(Icons.gavel, color: Colors.white, size: 13),
                           SizedBox(width: 5),
                           Text(
                             'BIDDING OPEN',
@@ -481,19 +430,14 @@ class _AuctionCardState extends State<AuctionCard> {
                   const SizedBox(height: 16),
 
                   // DIVIDER
-                  Divider(
-                    height: 1,
-                    color: Colors.grey.shade200,
-                  ),
+                  Divider(height: 1, color: Colors.grey.shade200),
 
                   const SizedBox(height: 14),
 
                   // FOOTER
                   Row(
                     children: [
-                      Expanded(
-                        child: _buildCountdown(),
-                      ),
+                      Expanded(child: _buildCountdown()),
 
                       const SizedBox(width: 8),
 
