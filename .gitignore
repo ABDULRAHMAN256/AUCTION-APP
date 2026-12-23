@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 auction.db
 auction.db-wal
 auction.db-shm
@@ -15,3 +15,5 @@ __pycache__/
 
 # nested clone
 AUCTION-APP/
+
+uploads/

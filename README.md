@@ -49,7 +49,7 @@ Add one screenshot per main screen here (save the images in `docs/screenshots/`)
 
 | Auction details | My bids | Settings |
 |---|---|---|
-| ![Details](docs/screenshots/details.png) | ![My bids](docs/screenshots/my_bids.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Details](docs/screenshots/admin.png) | ![My bids](docs/screenshots/my_bids.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## Quick Start: Backend
 

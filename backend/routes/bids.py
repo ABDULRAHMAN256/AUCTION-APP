@@ -5,6 +5,7 @@ from sqlalchemy import text
 from database import get_session
 from models import Asset, Bid, User
 from auth import get_current_user
+from auction_status import get_auction_status
 from pydantic import BaseModel
 from datetime import datetime, timezone
 
@@ -57,7 +58,7 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
 
             asset_row = conn.execute(
                 text(
-                    "SELECT asset_id, seller_id, status, current_price, min_increment, start_time, end_time "
+                    "SELECT asset_id, seller_id, status, current_price, min_increment, end_time, start_time "
                     "FROM assets WHERE asset_id = :aid"
                 ),
                 {"aid": body.asset_id},
@@ -67,40 +68,19 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
                 conn.execute(text("ROLLBACK"))
                 raise HTTPException(status_code=404, detail="Asset not found")
 
-            asset_id, seller_id, status, current_price, min_increment, start_time, end_time = asset_row
-
-            now = datetime.now(timezone.utc)
+            asset_id, seller_id, status, current_price, min_increment, end_time, start_time = asset_row
 
             # Anti-self-bidding
             if user["id"] == seller_id:
                 conn.execute(text("ROLLBACK"))
                 raise HTTPException(status_code=403, detail="You cannot bid on your own asset")
 
-            if status == "scheduled":
-                started = conn.execute(
-                    text("SELECT :now >= :start"),
-                    {"now": now, "start": start_time},
-                ).scalar()
-                if not started:
-                    conn.execute(text("ROLLBACK"))
-                    raise HTTPException(status_code=409, detail="Auction has not started yet")
-                conn.execute(
-                    text("UPDATE assets SET status = 'active' WHERE asset_id = :aid"),
-                    {"aid": asset_id},
-                )
-            elif status != "active":
+            state = get_auction_status(
+                status, datetime.fromisoformat(start_time), datetime.fromisoformat(end_time)
+            )
+            if state != "live":
                 conn.execute(text("ROLLBACK"))
-                raise HTTPException(status_code=409, detail=f"Asset is {status}, cannot bid")
-
-            # Auction ended?
-            if end_time is not None:
-                ended = conn.execute(
-                    text("SELECT :now > :end"),
-                    {"now": now, "end": end_time},
-                ).scalar()
-                if ended:
-                    conn.execute(text("ROLLBACK"))
-                    raise HTTPException(status_code=409, detail="Auction has ended")
+                raise HTTPException(status_code=409, detail=f"Auction is {state}, cannot bid")
 
             minimum_bid = current_price + min_increment
             if body.bid_amount < minimum_bid:
@@ -119,7 +99,7 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
                     "aid": body.asset_id,
                     "uid": user["id"],
                     "amt": body.bid_amount,
-                    "now": datetime.now(timezone.utc),
+                    "now": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f"),
                 },
             )
             conn.execute(
@@ -141,6 +121,14 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
             raise HTTPException(status_code=500, detail=str(e))
 
 
+def bid_to_api(bid: Bid, session: Session):
+    data = bid.model_dump()
+    data["placed_at"] = bid.placed_at.replace(tzinfo=timezone.utc)
+    asset = session.get(Asset, bid.asset_id)
+    data["asset_title"] = asset.title if asset else None
+    return data
+
+
 @router.get("/users/me/bids")
 def my_bids(
     user: dict = Depends(get_current_user),
@@ -152,7 +140,7 @@ def my_bids(
     bids = session.exec(
         select(Bid).where(Bid.user_id == user["id"]).order_by(Bid.placed_at.desc())
     ).all()
-    return bids
+    return [bid_to_api(b, session) for b in bids]
 
 
 @router.get("/assets/{asset_id}/bids")
@@ -164,4 +152,4 @@ def asset_bids(
     bids = session.exec(
         select(Bid).where(Bid.asset_id == asset_id).order_by(Bid.bid_amount.desc())
     ).all()
-    return bids
+    return [bid_to_api(b, session) for b in bids]

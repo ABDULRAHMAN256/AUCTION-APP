@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+from fastapi.staticfiles import StaticFiles
 from database import init_db
 from seed import seed
 from routes import auth, assets, bids, kyc, deposits, transactions
@@ -10,7 +11,7 @@ from routes import auth, assets, bids, kyc, deposits, transactions
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    seed()
+    seed()  # does nothing if users already exist
     print("[db] initialized")
     yield
 
@@ -27,6 +28,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.mount("/uploads", StaticFiles(directory=assets.UPLOAD_DIR), name="uploads")
 
 @app.get("/api/health", tags=["System"])
 def health():
