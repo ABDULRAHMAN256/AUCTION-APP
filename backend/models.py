@@ -1,6 +1,6 @@
-# models.py — SQLModel table classes (one per ERD table) + request schemas
+﻿# models.py — SQLModel table classes (one per ERD table) + request schemas
 from sqlmodel import SQLModel, Field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 
@@ -19,7 +19,7 @@ class User(SQLModel, table=True):
     email_verified: bool = Field(default=False)
     verification_code: Optional[str] = Field(default=None)
     verification_code_expires_at: Optional[datetime] = Field(default=None)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class Category(SQLModel, table=True):
@@ -42,7 +42,7 @@ class Asset(SQLModel, table=True):
     status: str = Field(default="scheduled", max_length=10)
     start_time: datetime
     end_time: datetime
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class AssetImage(SQLModel, table=True):
@@ -59,7 +59,7 @@ class Bid(SQLModel, table=True):
     asset_id: int = Field(foreign_key="assets.asset_id")
     user_id: int = Field(foreign_key="users.user_id")
     bid_amount: float
-    placed_at: datetime = Field(default_factory=datetime.utcnow)
+    placed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class KYCDocument(SQLModel, table=True):
@@ -72,7 +72,7 @@ class KYCDocument(SQLModel, table=True):
     status: str = Field(default="pending", max_length=10)
     reviewed_by: int = Field(default=None, foreign_key="users.user_id")
     reviewed_at: Optional[datetime] = Field(default=None, nullable=True)
-    submitted_at: datetime = Field(default_factory=datetime.utcnow)
+    submitted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class Deposit(SQLModel, table=True):
@@ -82,7 +82,7 @@ class Deposit(SQLModel, table=True):
     asset_id: int = Field(foreign_key="assets.asset_id")
     amount: float
     status: str = Field(max_length=10)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class Transaction(SQLModel, table=True):
@@ -93,7 +93,7 @@ class Transaction(SQLModel, table=True):
     final_amount: float
     payment_status: str = Field(default="pending", max_length=15)
     delivery_status: str = Field(default="pending", max_length=20)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     paid_at: Optional[datetime] = Field(default=None, nullable=True)
     delivered_at: Optional[datetime] = Field(default=None, nullable=True)
     confirmed_at: Optional[datetime] = Field(default=None, nullable=True)
