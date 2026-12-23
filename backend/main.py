@@ -25,15 +25,18 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.mount("/uploads", StaticFiles(directory=assets.UPLOAD_DIR), name="uploads")
 
+
 @app.get("/api/health", tags=["System"])
 def health():
     return {"ok": True}
+
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Auth"])
 app.include_router(assets.router, prefix="/api/v1/assets", tags=["Assets"])
