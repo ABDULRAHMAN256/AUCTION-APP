@@ -57,7 +57,7 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
 
             asset_row = conn.execute(
                 text(
-                    "SELECT asset_id, seller_id, status, current_price, min_increment, end_time "
+                    "SELECT asset_id, seller_id, status, current_price, min_increment, start_time, end_time "
                     "FROM assets WHERE asset_id = :aid"
                 ),
                 {"aid": body.asset_id},
@@ -67,14 +67,28 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
                 conn.execute(text("ROLLBACK"))
                 raise HTTPException(status_code=404, detail="Asset not found")
 
-            asset_id, seller_id, status, current_price, min_increment, end_time = asset_row
+            asset_id, seller_id, status, current_price, min_increment, start_time, end_time = asset_row
+
+            now = datetime.now(timezone.utc)
 
             # Anti-self-bidding
             if user["id"] == seller_id:
                 conn.execute(text("ROLLBACK"))
                 raise HTTPException(status_code=403, detail="You cannot bid on your own asset")
 
-            if status != "active":
+            if status == "scheduled":
+                started = conn.execute(
+                    text("SELECT :now >= :start"),
+                    {"now": now, "start": start_time},
+                ).scalar()
+                if not started:
+                    conn.execute(text("ROLLBACK"))
+                    raise HTTPException(status_code=409, detail="Auction has not started yet")
+                conn.execute(
+                    text("UPDATE assets SET status = 'active' WHERE asset_id = :aid"),
+                    {"aid": asset_id},
+                )
+            elif status != "active":
                 conn.execute(text("ROLLBACK"))
                 raise HTTPException(status_code=409, detail=f"Asset is {status}, cannot bid")
 
@@ -82,7 +96,7 @@ def place_bid(body: BidCreate, user: dict = Depends(get_current_user)):
             if end_time is not None:
                 ended = conn.execute(
                     text("SELECT :now > :end"),
-                    {"now": datetime.now(timezone.utc), "end": end_time},
+                    {"now": now, "end": end_time},
                 ).scalar()
                 if ended:
                     conn.execute(text("ROLLBACK"))

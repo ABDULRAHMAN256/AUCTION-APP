@@ -53,4 +53,16 @@ void main() {
     expect(scheduledAuction.isBiddingOpen, isFalse);
     expect(endedAuction.isBiddingOpen, isFalse);
   });
+
+  test('scheduled auction can be bid on once its start time arrives', () {
+    final now = DateTime.now();
+    final auction = makeAuction(
+      status: 'scheduled',
+      startTime: now.subtract(const Duration(minutes: 1)),
+      endTime: now.add(const Duration(hours: 1)),
+    );
+
+    expect(auction.displayStatus, 'live');
+    expect(auction.isBiddingOpen, isTrue);
+  });
 }

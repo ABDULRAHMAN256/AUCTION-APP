@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 import '../core/constants/api_config.dart';
@@ -16,9 +17,7 @@ class BidService {
       throw Exception('Please log in again.');
     }
 
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/api/v1/',
-    );
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/v1/');
 
     final response = await http.post(
       uri,
@@ -26,10 +25,7 @@ class BidService {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
       },
-      body: jsonEncode({
-        'asset_id': assetId,
-        'bid_amount': bidAmount,
-      }),
+      body: jsonEncode({'asset_id': assetId, 'bid_amount': bidAmount}),
     );
 
     final data = jsonDecode(response.body);
@@ -38,8 +34,6 @@ class BidService {
       return Map<String, dynamic>.from(data);
     }
 
-    throw Exception(
-      data['detail']?.toString() ?? 'Bid could not be placed.',
-    );
+    throw Exception(data['detail']?.toString() ?? 'Bid could not be placed.');
   }
 }

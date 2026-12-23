@@ -56,9 +56,16 @@ class Auction {
     return rawStatus;
   }
 
-  bool get isBiddingOpen =>
-      status.trim().toLowerCase() == 'active' &&
-      endTime.isAfter(DateTime.now());
+  bool get isBiddingOpen {
+    final now = DateTime.now();
+    final normalizedStatus = status.trim().toLowerCase();
+    final isStarted =
+        normalizedStatus == 'active' ||
+        normalizedStatus == 'live' ||
+        (normalizedStatus == 'scheduled' && !startTime.isAfter(now));
+
+    return isStarted && endTime.isAfter(now);
+  }
 
   factory Auction.fromJson(Map<String, dynamic> json) {
     return Auction(
