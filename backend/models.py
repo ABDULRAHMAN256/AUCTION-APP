@@ -1,4 +1,4 @@
-# models.py â€” SQLModel table classes (one per ERD table) + request schemas
+# models.py — SQLModel table classes (one per ERD table) + request schemas
 from sqlmodel import SQLModel, Field
 from datetime import datetime
 from typing import Optional
@@ -18,8 +18,8 @@ class User(SQLModel, table=True):
     kyc_status: str = Field(default="pending", max_length=10)
     email_verified: bool = Field(default=False)
     verification_code: Optional[str] = Field(default=None)
-verification_code_expires_at: Optional[datetime] = Field(default=None)
-created_at: datetime = Field(default_factory=datetime.utcnow)
+    verification_code_expires_at: Optional[datetime] = Field(default=None)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
 
 class Category(SQLModel, table=True):
@@ -122,14 +122,14 @@ class BidCreate(SQLModel):
 
 class AssetCreate(SQLModel):
     category_id: int
-    title: str   
+    title: str
     description: Optional[str] = None
     starting_price: float
     reserve_price: float
     min_increment: float
-    start_time: str
-    end_time: str
-    images: list[str] = None
+    start_time: datetime
+    end_time: datetime
+    images: list[str] = []
 
 
 class AssetUpdate(SQLModel):
@@ -137,4 +137,4 @@ class AssetUpdate(SQLModel):
     description: Optional[str] = None
     reserve_price: Optional[float] = None
     min_increment: Optional[float] = None
-    end_time: Optional[str] = None
+    end_time: Optional[datetime] = None

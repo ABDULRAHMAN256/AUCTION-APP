@@ -44,7 +44,7 @@ def to_api(asset: Asset, session: Session):
 class AssetCreate(BaseModel):
     category_id: int
     title: str
-    description: str
+    description: str = ""
     starting_price: float
     reserve_price: float
     min_increment: float
@@ -143,7 +143,8 @@ def create_asset(
     session.add(asset)
     session.commit()
     session.refresh(asset)
-    return asset
+
+    return to_api(asset, session)
 
 
 @router.put("/{asset_id}")
@@ -198,6 +199,7 @@ def delete_asset(
     session.delete(asset)
     session.commit()
     return {"message": "Asset deleted"}
+
 
 def image_extension(data: bytes):
     if data.startswith(b"\xff\xd8\xff"):

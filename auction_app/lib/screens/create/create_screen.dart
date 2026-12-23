@@ -207,7 +207,7 @@ class _CreateScreenState extends State<CreateScreen> {
     try {
       final imagePaths = _images.map((image) => image.path).toList();
 
-      await _auctionService.createAsset(
+      final assetId = await _auctionService.createAsset(
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         category: _selectedCategory!,
@@ -218,6 +218,10 @@ class _CreateScreenState extends State<CreateScreen> {
         endTime: _endTime!,
         images: imagePaths,
       );
+
+      for (final image in _images) {
+        await _auctionService.uploadImage(assetId, image);
+      }
 
       if (!mounted) return;
 

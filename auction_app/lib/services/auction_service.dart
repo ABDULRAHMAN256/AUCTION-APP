@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../models/auction_details.dart';
 
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 
 import '../core/constants/api_config.dart';
 import '../models/auction.dart';
@@ -68,7 +69,7 @@ class AuctionService {
   }
 
   // CREATE LISTING
-  Future<void> createAsset({
+  Future<int> createAsset({
     required String title,
     required String description,
     required String category,
@@ -100,7 +101,8 @@ class AuctionService {
     );
 
     if (response.statusCode == 201) {
-      return;
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      return data['asset_id'] as int;
     }
 
     String message = 'Unable to create listing.';
@@ -111,6 +113,33 @@ class AuctionService {
     } catch (_) {}
 
     throw Exception(message);
+  }
+
+  // UPLOAD A PHOTO FOR A LISTING
+  Future<void> uploadImage(int assetId, XFile file) async {
+    final token = await _authService.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please log in to upload photos.');
+    }
+
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/v1/assets/$assetId/images');
+    final bytes = await file.readAsBytes();
+
+    final request = http.MultipartRequest('POST', uri)
+      ..headers['Authorization'] = 'Bearer $token'
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: file.name),
+      );
+
+    final streamed = await request.send();
+    final response = await http.Response.fromStream(streamed);
+
+    if (response.statusCode != 201) {
+      throw Exception(
+        'Photo upload failed (${response.statusCode}): ${response.body}',
+      );
+    }
   }
 
   Future<Map<String, String>> _headersForCreate() async {
