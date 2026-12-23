@@ -42,8 +42,6 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   bool _isAutoRefreshing = false;
   bool _isBidder = false;
   bool _bidEligibilityLoaded = false;
-  bool? _emailVerified;
-  bool? _kycApproved;
 
   bool get _auctionEnded => _remainingTime <= Duration.zero;
 
@@ -92,23 +90,14 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   }
 
   Future<void> _loadBidEligibility() async {
-    try {
-      final profile = await _authService.getProfile();
-      if (!mounted) return;
+    final role = await _authService.getCurrentUserRole();
+    if (!mounted) return;
 
-      setState(() {
-        final role = profile['role']?.toString().toLowerCase();
-        _isBidder = role == 'bidder' || role == 'both';
-        _emailVerified = profile['email_verified'] == true;
-        _kycApproved = profile['kyc_status'] == 'approved';
-        _bidEligibilityLoaded = true;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _bidEligibilityLoaded = true;
-      });
-    }
+    setState(() {
+      final normalizedRole = role?.toLowerCase();
+      _isBidder = normalizedRole == 'bidder' || normalizedRole == 'both';
+      _bidEligibilityLoaded = true;
+    });
   }
 
   // =========================================================
@@ -548,12 +537,7 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
     final minimumBid = auction.currentPrice + auction.minIncrement;
 
     final canBid =
-        auction.isBiddingOpen &&
-        !_auctionEnded &&
-        !_isOwner &&
-        _isBidder &&
-        _emailVerified == true &&
-        _kycApproved == true;
+        auction.isBiddingOpen && !_auctionEnded && !_isOwner && _isBidder;
 
     return Card(
       elevation: 0,
@@ -627,8 +611,6 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
                             ? 'Checking Eligibility'
                             : !_isBidder
                             ? 'Bidder Account Required'
-                            : _emailVerified != true || _kycApproved != true
-                            ? 'Verification Required'
                             : canBid
                             ? 'Place Bid'
                             : 'Bidding Unavailable',

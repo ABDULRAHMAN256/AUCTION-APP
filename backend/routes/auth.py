@@ -53,8 +53,8 @@ def register(body: RegisterRequest, session: Session = Depends(get_session)):
         full_name=body.full_name,
         phone=body.phone,
         role=body.role or "both",   # default is now bidder
-        kyc_status="pending",
-        email_verified=False,
+        kyc_status="approved",
+        email_verified=True,
         created_at=datetime.now(timezone.utc),
     )
     session.add(new_user)
@@ -77,6 +77,13 @@ def login(body: LoginRequest, session: Session = Depends(get_session)):
 
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    if user.role != "admin":
+        user.kyc_status = "approved"
+        user.email_verified = True
+        session.add(user)
+        session.commit()
+        session.refresh(user)
 
     token = create_access_token(user.user_id, user.role)
     return {
