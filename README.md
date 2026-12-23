@@ -1,6 +1,6 @@
 # Public Asset Auction and Bidding System
 
-A real-time auction platform for Uganda public assets: government vehicles, land, and equipment. Sellers list assets, bidders register, complete KYC, place deposits, and bid. Every bid is recorded atomically with `BEGIN IMMEDIATE` to prevent race conditions. The auction engine is FastAPI + SQLite + SQLModel, and the mobile client is Flutter.
+A real-time auction platform for Uganda public assets: government vehicles, land, and equipment. Sellers list assets, bidders register and bid. Every bid is recorded atomically with `BEGIN IMMEDIATE` to prevent race conditions. The auction engine is FastAPI + SQLite + SQLModel, and the mobile client is Flutter.
 
 ## Group Members
 | Name | Registration No. | Course | Role |
@@ -16,7 +16,7 @@ Government agencies in Uganda auction off surplus assets (old vehicles, unused l
 This system digitises the workflow:
 
 - **Sellers** post assets with descriptions, images, reserve prices, and schedules
-- **Bidders** register, submit KYC, place deposits, and bid from their phones
+- **Bidders** register and bid from their phones (KYC and deposits are available in the API)
 - **Admins** approve KYC documents and monitor auctions
 - **Every bid, deposit, and transaction** is stored in a relational database
 
@@ -24,32 +24,30 @@ This system digitises the workflow:
 
 | Layer | Technology |
 |---|---|
-| Backend | Python 3.13 Ãƒâ€šÃ‚Â· FastAPI Ãƒâ€šÃ‚Â· Uvicorn |
+| Backend | Python · FastAPI · Uvicorn |
 | Database | SQLite (file: `backend/auction.db`) |
 | ORM | SQLModel (Pydantic + SQLAlchemy) |
 | Auth | JWT (`python-jose`) + `bcrypt` |
-| API Docs | OpenAPI 3 auto-generated Ãƒâ€šÃ‚Â· Swagger UI at `/docs` |
+| API Docs | OpenAPI 3 auto-generated · Swagger UI at `/docs` |
 | Mobile | Flutter (`http`, `shared_preferences`, `intl`) |
 
 ## Repository Layout
 
 ```
 backend/   FastAPI server and database (see backend/README.md for run steps)
-app/       Flutter project
+auction_app/  Flutter project
 docs/      Design document, ERD image, API documentation
 ```
 
 ## Screenshots
 
-Add one screenshot per main screen here (save the images in `docs/screenshots/`):
-
 | Login | Home | Create listing |
 |---|---|---|
 | ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Create](docs/screenshots/create.png) |
 
-| Auction details | My bids | Settings |
+| Admin dashboard | My bids | Settings |
 |---|---|---|
-| ![Details](docs/screenshots/admin.png) | ![My bids](docs/screenshots/my_bids.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Admin](docs/screenshots/admin.png) | ![My bids](docs/screenshots/my_bids.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## Quick Start: Backend
 
@@ -64,7 +62,6 @@ python -m venv venv
 # source venv/bin/activate
 
 pip install -r requirements.txt
-python seed.py              # creates auction.db and seeds demo data
 uvicorn main:app --reload --port 3000
 ```
 
@@ -72,12 +69,12 @@ uvicorn main:app --reload --port 3000
 - Swagger UI: `http://localhost:3000/docs`
 - Health check: `GET /api/health`
 
-To reseed from scratch, stop the server, delete `backend/auction.db`, and run `python seed.py` again.
+Demo data is added on first start. To reset it, stop the server, delete `backend/auction.db` and start it again.
 
 ## Quick Start: Flutter
 
 ```bash
-cd app
+cd auction_app
 flutter pub get
 flutter run
 ```
@@ -102,15 +99,17 @@ For a physical phone, start Uvicorn with `--host 0.0.0.0`. Note that a free Rend
 
 ### App screens
 
-Splash ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Login / Register ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ bottom-navigation shell with five tabs:
+Splash → Login / Register → bottom navigation, with tabs that depend on the role (see [Roles](#roles-and-access-control)).
 
-| Tab | Screen | What it does |
-|---|---|---|
-| Home | `HomeScreen` | Browse and search auctions (cards with live countdown), open auction details |
-| Create | `CreateScreen` | Create a listing: category, prices, increment, schedule, images |
-| Listings | `ListingsScreen` | The user's own listings, with editing |
-| My Bids | `MyBidsScreen` | Bid history of the logged-in user |
-| Settings | `ProfileScreen` | Edit profile, change password, theme (light/dark/system), language, log out |
+| Screen | What it does |
+|---|---|
+| Home | Browse, search and filter auctions, and open auction details |
+| Create | Create a listing with category, prices, schedule and photos |
+| Listings | The seller's own listings, with edit and delete |
+| My Bids | The bidder's bid history |
+| Bids | Bids received on the seller's listings |
+| Admin | Review KYC and delete listings |
+| Settings | Profile, password, theme, language and log out |
 
 The JWT is stored in `shared_preferences` and sent as a Bearer token by every service.
 
@@ -125,41 +124,55 @@ The JWT is stored in `shared_preferences` and sent as a Bearer token by every se
 
 Seed data: 3 categories (Vehicles, Real Estate, Equipment) and 3 assets (Toyota Land Cruiser V8 and JCB 3CX Backhoe are live; Plot 0.5 Acres Kololo is scheduled).
 
-New users created through `/api/v1/auth/register` get role `user` and KYC status `pending`. Login accepts either username or email.
+The app registers new users as `bidder`. They are approved automatically for the demo. Login accepts either username or email.
+
+## Roles and Access Control
+
+| Role | Can do | Cannot do | Tabs |
+|---|---|---|---|
+| `admin` | Review KYC, update or delete any asset | Bid, create listings, deposit, submit KYC | Home, Admin, Settings |
+| `both` | Buy and sell in one account | Review KYC, change others' assets | Home, Create, Listings, My Bids, Bids, Settings |
+| `bidder` | Bid, deposit, see own bids | Create listings | Home, My Bids, Settings |
+| `seller` | Create, edit and delete own listings | Bid, deposit | Home, Create, Listings, Bids, Settings |
+
+`admin` cannot self-register. A request from the wrong role returns `403`.
 
 ## API Overview
 
-All endpoints except `register`, `login`, and `health` need the header `Authorization: Bearer <token>`.
+All endpoints except health, register, login and email verification need the header `Authorization: Bearer <token>`.
 
-| Area | Method & Path | Notes |
+| Area | Method and path | Notes |
 |---|---|---|
 | System | `GET /api/health` | Returns `{"ok": true}` |
-| Auth | `POST /api/v1/auth/register` | Returns `token`, `user_id` |
-| | `POST /api/v1/auth/login` | Returns `token` (valid 24 h) |
-| | `GET /api/v1/auth/me` | Current profile |
-| | `PUT /api/v1/auth/me` | Update name, username, email, phone |
-| | `PUT /api/v1/auth/password` | Needs `current_password`, `new_password` |
+| Auth | `POST /api/v1/auth/register` | Returns `token`, `user_id`, `role` |
+| | `POST /api/v1/auth/login` | Username or email; token valid 24 h |
+| | `GET`, `PUT /api/v1/auth/me` | View or update profile |
+| | `PUT /api/v1/auth/password` | `current_password`, `new_password` |
+| | `POST /api/v1/auth/send-verification-email` | Demo: returns the code |
+| | `POST /api/v1/auth/verify-email` | `email`, `code` |
 | Assets | `GET /api/v1/assets/` | Filters: `category` (id or name), `search`, `status` |
-| | `GET /api/v1/assets/mine` | Listings of the logged-in seller |
-| | `GET /api/v1/assets/{id}` | Asset plus its images |
-| | `POST /api/v1/assets/` | Create listing (starts as `scheduled`) |
-| | `PUT /api/v1/assets/{id}` | Owner or admin; sold assets are immutable |
-| | `DELETE /api/v1/assets/{id}` | Owner or admin; active assets cannot be deleted |
-| Bids | `POST /api/v1/` | Body: `asset_id`, `bid_amount` (atomic) |
-| | `GET /api/v1/assets/{id}/bids` | Bids on an asset, highest first |
-| | `GET /api/v1/users/me/bids` | The user's own bids |
-| KYC | `POST /api/v1/kyc/` | Submit a document |
-| | `POST /api/v1/kyc/{id}/approve` | Admin only; sets user `kyc_status` to approved |
-| Deposits | `POST /api/v1/deposits/` | Record a deposit for an asset |
-| | `GET /api/v1/deposits/me` | The user's deposits |
-| Transactions | `GET /api/v1/transactions/me` | The user's purchases |
+| | `GET /api/v1/assets/mine` | Seller's listings |
+| | `GET /api/v1/assets/{id}` | Asset with images |
+| | `POST /api/v1/assets/` | Create a listing |
+| | `POST /api/v1/assets/{id}/images` | Owner uploads a JPG, PNG or WEBP (max 5 MB) |
+| | `PUT /api/v1/assets/{id}` | Owner or admin |
+| | `DELETE /api/v1/assets/{id}` | Owner or admin; live auctions cannot be deleted |
+| Bids | `POST /api/v1/` | `asset_id`, `bid_amount` |
+| | `GET /api/v1/assets/{id}/bids` | Highest first |
+| | `GET /api/v1/users/me/bids` | Own bids |
+| KYC | `POST /api/v1/kyc/submit` | Submit a document |
+| | `GET /api/v1/kyc/` | Admin only |
+| | `PATCH /api/v1/kyc/{id}/review` | Admin only: `approved` or `rejected` |
+| Deposits | `POST /api/v1/deposits/` | Record a deposit |
+| | `GET /api/v1/deposits/me` | Own deposits |
+| Transactions | `GET /api/v1/transactions/me` | Own purchases |
 
 ## How Atomic Bidding Works
 
 `POST /api/v1/` (in `routes/bids.py`) opens a raw connection and runs `BEGIN IMMEDIATE`, which takes SQLite's write lock before anything is read. Inside that lock it:
 
-1. Loads the asset's `current_price`, `status`, `end_time`, `min_increment`, `seller_id`
-2. Rejects the bid if the bidder is the seller, the asset is not `live`, the auction has ended, or the amount is below `current_price + min_increment`
+1. Loads the asset's `current_price`, `status`, `start_time`, `end_time`, `min_increment`, `seller_id`
+2. Rejects the bid if the bidder is the seller, the auction is not `live`, or the amount is below `current_price + min_increment`
 3. Inserts the bid and updates `assets.current_price`
 4. Commits
 
@@ -169,7 +182,7 @@ Two bidders submitting at the same moment are therefore serialised: the second o
 
 Tables (defined in `models.py`): `users`, `categories`, `assets`, `asset_images`, `bids`, `kyc_documents`, `deposits`, `transactions`.
 
-## Project Structure## Project Structure
+## Project Structure
 
 ```
 backend/
@@ -178,6 +191,8 @@ backend/
 ├── models.py          # SQLModel tables + request schemas
 ├── auth.py            # password hashing, JWT creation/validation
 ├── seed.py            # demo data
+├── settle.py          # marks finished auctions as sold
+├── auction_status.py  # upcoming / live / ended
 ├── requirements.txt
 └── routes/
     ├── __init__.py
@@ -188,7 +203,7 @@ backend/
     ├── deposits.py      # /api/v1/deposits
     └── transactions.py  # /api/v1/transactions
 
-app/lib/
+auction_app/lib/
 ├── main.dart                 # app entry, light/dark theme
 ├── core/
 │   ├── constants/api_config.dart
@@ -204,15 +219,15 @@ app/lib/
     ├── auctions/             # auction detail, notifications
     └── profile/              # settings, edit profile, security, theme, language
 ```
-```
 
 ## Known Limitations
 
-- Auction status is not changed automatically. Nothing moves assets from `scheduled` to `live` or from `live` to `sold`, and no `transactions` row is created when an auction ends. The mobile app shows an expired live auction as "ended" on the client side only.
-- KYC approval is required to bid (see routes/bids.py).
-- Deposits are recorded as `paid` without verifying a real payment.
-- Updates are fetched by the client; there is no WebSocket endpoint yet.
-- `SECRET_KEY` in `auth.py` is hard-coded and CORS allows all origins. Move the key to an environment variable (`python-dotenv` is already installed) before any real deployment.
-- Listing images are not uploaded. `CreateScreen` sends the picked files' local device paths, which only exist on the seller's phone, so other users see the "Image unavailable" placeholder. Images need an upload endpoint (or URLs) first.
-- Filtering by category in the app sends the category name, but the app's names ("Land & Property", "Heavy Machinery") differ from the database's ("Real Estate", "Equipment"), so that filter returns nothing. Creating a listing is unaffected because it maps names to IDs 1 to 3.
-- Only English is available in the language screen, and the theme choice is not saved between app launches.
+- Sales are recorded when listings or purchases are next requested, not at the exact end time.
+- New accounts, and non-admin accounts at login, are approved automatically, with no real identity or email check.
+- The app has no screens for KYC submission, deposits or won auctions.
+- Deposits do not verify a real payment.
+- Categories are fixed in the app.
+- There are no live push updates; the app fetches data.
+- `SECRET_KEY` is hard-coded and CORS allows all origins.
+- Only English is available, and the theme choice is not saved.
+- On the free hosting plan, new data and uploaded photos are lost on restart or redeploy.
