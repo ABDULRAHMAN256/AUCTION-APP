@@ -1,4 +1,4 @@
-# Public Asset Auction and Bidding System
+﻿# Public Asset Auction and Bidding System
 
 A real-time auction platform for Uganda public assets: government vehicles, land, and equipment. Sellers list assets, bidders register and bid. Every bid is recorded atomically with `BEGIN IMMEDIATE` to prevent race conditions. The auction engine is FastAPI + SQLite + SQLModel, and the mobile client is Flutter.
 
@@ -84,7 +84,7 @@ Packages used: `http`, `shared_preferences`, `intl`, `image_picker`.
 The backend address is set in `lib/core/constants/api_config.dart`. It currently points at the hosted server:
 
 ```dart
-static const String baseUrl = "https://auction-app-1-9enp.onrender.com";
+static const String baseUrl = "https://abdulrahman256.pythonanywhere.com";
 ```
 
 To test against your own machine instead, change it to:
