@@ -24,13 +24,13 @@
         }
       }
     },
-    "/api/auth/register": {
+    "/api/v1/auth/register": {
       "post": {
         "tags": [
           "Auth"
         ],
         "summary": "Register",
-        "operationId": "register_api_auth_register_post",
+        "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -63,13 +63,13 @@
         }
       }
     },
-    "/api/auth/login": {
+    "/api/v1/auth/login": {
       "post": {
         "tags": [
           "Auth"
         ],
         "summary": "Login",
-        "operationId": "login_api_auth_login_post",
+        "operationId": "login_api_v1_auth_login_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -102,13 +102,205 @@
         }
       }
     },
-    "/api/assets/": {
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get Me",
+        "operationId": "get_me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Update Me",
+        "operationId": "update_me_api_v1_auth_me_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/password": {
+      "put": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Change Password",
+        "operationId": "change_password_api_v1_auth_password_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/send-verification-email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Send Verification Email",
+        "operationId": "send_verification_email_api_v1_auth_send_verification_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/verify-email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Verify Email",
+        "operationId": "verify_email_api_v1_auth_verify_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/": {
       "get": {
         "tags": [
           "Assets"
         ],
         "summary": "List Assets",
-        "operationId": "list_assets_api_assets__get",
+        "operationId": "list_assets_api_v1_assets__get",
         "security": [
           {
             "HTTPBearer": []
@@ -190,7 +382,7 @@
           "Assets"
         ],
         "summary": "Create Asset",
-        "operationId": "create_asset_api_assets__post",
+        "operationId": "create_asset_api_v1_assets__post",
         "security": [
           {
             "HTTPBearer": []
@@ -228,13 +420,37 @@
         }
       }
     },
-    "/api/assets/{asset_id}": {
+    "/api/v1/assets/mine": {
+      "get": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "My Assets",
+        "operationId": "my_assets_api_v1_assets_mine_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}": {
       "get": {
         "tags": [
           "Assets"
         ],
         "summary": "Get Asset",
-        "operationId": "get_asset_api_assets__asset_id__get",
+        "operationId": "get_asset_api_v1_assets__asset_id__get",
         "security": [
           {
             "HTTPBearer": []
@@ -277,7 +493,7 @@
           "Assets"
         ],
         "summary": "Update Asset",
-        "operationId": "update_asset_api_assets__asset_id__put",
+        "operationId": "update_asset_api_v1_assets__asset_id__put",
         "security": [
           {
             "HTTPBearer": []
@@ -330,7 +546,7 @@
           "Assets"
         ],
         "summary": "Delete Asset",
-        "operationId": "delete_asset_api_assets__asset_id__delete",
+        "operationId": "delete_asset_api_v1_assets__asset_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -369,13 +585,68 @@
         }
       }
     },
-    "/api/": {
+    "/api/v1/assets/{asset_id}/images": {
+      "post": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Upload Image",
+        "operationId": "upload_image_api_v1_assets__asset_id__images_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Asset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_image_api_v1_assets__asset_id__images_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/": {
       "post": {
         "tags": [
           "Bids"
         ],
         "summary": "Place Bid",
-        "operationId": "place_bid_api__post",
+        "operationId": "place_bid_api_v1__post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -413,13 +684,37 @@
         ]
       }
     },
-    "/api/assets/{asset_id}/bids": {
+    "/api/v1/users/me/bids": {
       "get": {
         "tags": [
           "Bids"
         ],
-        "summary": "List Bids",
-        "operationId": "list_bids_api_assets__asset_id__bids_get",
+        "summary": "My Bids",
+        "operationId": "my_bids_api_v1_users_me_bids_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/bids": {
+      "get": {
+        "tags": [
+          "Bids"
+        ],
+        "summary": "Asset Bids",
+        "operationId": "asset_bids_api_v1_assets__asset_id__bids_get",
         "security": [
           {
             "HTTPBearer": []
@@ -458,13 +753,13 @@
         }
       }
     },
-    "/api/users/me/bids": {
+    "/api/v1/kyc/": {
       "get": {
         "tags": [
-          "Bids"
+          "KYC"
         ],
-        "summary": "My Bids",
-        "operationId": "my_bids_api_users_me_bids_get",
+        "summary": "List Kyc",
+        "operationId": "list_kyc_api_v1_kyc__get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -482,13 +777,13 @@
         ]
       }
     },
-    "/api/kyc/": {
+    "/api/v1/kyc/submit": {
       "post": {
         "tags": [
           "KYC"
         ],
         "summary": "Submit Kyc",
-        "operationId": "submit_kyc_api_kyc__post",
+        "operationId": "submit_kyc_api_v1_kyc_submit_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -526,13 +821,13 @@
         ]
       }
     },
-    "/api/kyc/{kyc_id}/approve": {
-      "post": {
+    "/api/v1/kyc/{kyc_id}/review": {
+      "patch": {
         "tags": [
           "KYC"
         ],
-        "summary": "Approve Kyc",
-        "operationId": "approve_kyc_api_kyc__kyc_id__approve_post",
+        "summary": "Review Kyc",
+        "operationId": "review_kyc_api_v1_kyc__kyc_id__review_patch",
         "security": [
           {
             "HTTPBearer": []
@@ -549,6 +844,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KYCReview"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -571,13 +876,13 @@
         }
       }
     },
-    "/api/deposits/": {
+    "/api/v1/deposits/": {
       "post": {
         "tags": [
           "Deposits"
         ],
         "summary": "Create Deposit",
-        "operationId": "create_deposit_api_deposits__post",
+        "operationId": "create_deposit_api_v1_deposits__post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -589,7 +894,7 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -615,13 +920,13 @@
         ]
       }
     },
-    "/api/deposits/me": {
+    "/api/v1/deposits/me": {
       "get": {
         "tags": [
           "Deposits"
         ],
         "summary": "My Deposits",
-        "operationId": "my_deposits_api_deposits_me_get",
+        "operationId": "my_deposits_api_v1_deposits_me_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -639,13 +944,13 @@
         ]
       }
     },
-    "/api/transactions/me": {
+    "/api/v1/transactions/me": {
       "get": {
         "tags": [
           "Transactions"
         ],
         "summary": "My Transactions",
-        "operationId": "my_transactions_api_transactions_me_get",
+        "operationId": "my_transactions_api_v1_transactions_me_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -677,14 +982,7 @@
             "title": "Title"
           },
           "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Description"
           },
           "starting_price": {
@@ -701,31 +999,28 @@
           },
           "start_time": {
             "type": "string",
+            "format": "date-time",
             "title": "Start Time"
           },
           "end_time": {
             "type": "string",
+            "format": "date-time",
             "title": "End Time"
           },
           "images": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Images"
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Images",
+            "default": []
           }
         },
         "type": "object",
         "required": [
           "category_id",
           "title",
+          "description",
           "starting_price",
           "reserve_price",
           "min_increment",
@@ -758,32 +1053,11 @@
             ],
             "title": "Description"
           },
-          "reserve_price": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reserve Price"
-          },
-          "min_increment": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Min Increment"
-          },
           "end_time": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -813,6 +1087,21 @@
         ],
         "title": "BidCreate"
       },
+      "Body_upload_image_api_v1_assets__asset_id__images_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_image_api_v1_assets__asset_id__images_post"
+      },
       "DepositCreate": {
         "properties": {
           "asset_id": {
@@ -822,17 +1111,12 @@
           "amount": {
             "type": "number",
             "title": "Amount"
-          },
-          "payment_ref": {
-            "type": "string",
-            "title": "Payment Ref"
           }
         },
         "type": "object",
         "required": [
           "asset_id",
-          "amount",
-          "payment_ref"
+          "amount"
         ],
         "title": "DepositCreate"
       },
@@ -872,6 +1156,19 @@
         ],
         "title": "KYCCreate"
       },
+      "KYCReview": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "KYCReview"
+      },
       "LoginRequest": {
         "properties": {
           "username": {
@@ -889,6 +1186,52 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "PasswordUpdate": {
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "title": "Current Password"
+          },
+          "new_password": {
+            "type": "string",
+            "title": "New Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "PasswordUpdate"
+      },
+      "ProfileUpdate": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "username",
+          "email",
+          "phone"
+        ],
+        "title": "ProfileUpdate"
       },
       "RegisterRequest": {
         "properties": {
@@ -930,6 +1273,11 @@
               }
             ],
             "title": "Phone"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": "both"
           }
         },
         "type": "object",
