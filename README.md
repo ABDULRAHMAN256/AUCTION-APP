@@ -5,9 +5,15 @@ A real-time auction platform for Uganda public assets: government vehicles, land
 ## Group Members
 | Name | Registration No. | Course | Role |
 |------|------------------|--------|------|
-| Kivumbi Adrian | 241-21301-7621 | BIT DAY | Backend Lead |
+| Kivumbi Adrian | 241-21301-7621 | BCS DAY | Backend Lead |
 | Odong Jamil | 241-22302-7141 | BIT DAY | Flutter Lead |
 | Nabukeera Mariam | 241-22302-7041 | BIT DAY | Analyst & Integration Lead |
+
+## Live Demo
+
+**App:** https://coruscating-kringle-2d6cd3.netlify.app/
+
+Log in as `seller_mot` / `seller123` to create listings, or `bidder_john` / `bidder123` to bid, or 'admin' / 'admin123' to manage the requests
 
 ## Project Idea
 
